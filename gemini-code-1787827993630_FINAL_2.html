@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>15th Finance Commission MIS Portal - Jalpaiguri District</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+    .badge-completed { background-color: #dcfce7; color: #15803d; }
+    .badge-progress { background-color: #fef9c3; color: #a16207; }
+    .badge-tender { background-color: #e0e7ff; color: #4338ca; }
+    .badge-planning { background-color: #f1f5f9; color: #475569; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printableLedgerArea, #printableLedgerArea * { visibility: visible; }
+      #printableLedgerArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 8px;
+        background: white;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+  <!-- ==================== 1. LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="fixed inset-0 z-50 bg-slate-900 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-100 my-4">
+      <div class="bg-indigo-700 p-6 text-white text-center">
+        <div class="inline-flex p-3 bg-indigo-800/80 rounded-2xl mb-3 shadow-inner">
+          <i class="fa-solid fa-landmark text-3xl text-indigo-200"></i>
+        </div>
+        <h2 class="text-xl font-black tracking-tight">15th Finance Commission Portal</h2>
+        <p class="text-xs text-indigo-200 mt-1">Panchayats & Rural Development | Jalpaiguri District</p>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-4">
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">User ID / Username</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="loginUsername" placeholder="Enter your User ID" required autocomplete="username"
+                class="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400 text-xs"></i>
+              <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password"
+                class="w-full pl-9 pr-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="loginErrorMsg" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 text-xs font-semibold flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i> <span id="loginErrorText">Invalid credentials.</span>
+          </div>
+
+          <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-lg shadow-md hover:shadow transition duration-200 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. APPLICATION WORKSPACE ==================== -->
+  <div id="appWorkspace" class="flex flex-col min-h-screen">
+    <header class="bg-slate-900 text-white shadow sticky top-0 z-40">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center space-x-3">
+            <div class="bg-indigo-600 p-2 rounded-lg text-white">
+              <i class="fa-solid fa-landmark text-xl"></i>
+            </div>
+            <div>
+              <h1 class="font-bold text-base sm:text-lg leading-tight">15th FC Scheme & Grant MIS</h1>
+              <p class="text-[11px] text-slate-400">Panchayat & Rural Development • Jalpaiguri</p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 sm:space-x-4">
+            <div class="text-right">
+              <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Logged In As:</span>
+              <div id="topUserBadge" class="text-xs sm:text-sm font-bold text-indigo-400 truncate max-w-[150px] sm:max-w-none">District Administrator</div>
+            </div>
+            <button onclick="handleLogout()" class="bg-rose-600/90 hover:bg-rose-700 text-white text-xs font-semibold py-2 px-3 sm:px-4 rounded-lg flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-power-off"></i> <span class="hidden sm:inline">Logout</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="bg-white border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-4 sm:space-x-8 overflow-x-auto">
+        <button onclick="switchTab('dashboardTab')" id="tab-dashboardTab" class="nav-tab border-b-2 border-indigo-600 py-3 text-xs sm:text-sm font-semibold text-indigo-600 flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-chart-pie"></i> Executive Dashboard
+        </button>
+        <button onclick="switchTab('worksTab')" id="tab-worksTab" class="nav-tab border-b-2 border-transparent py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-list-check"></i> Works / Schemes Registry
+        </button>
+        <button onclick="switchTab('directoryTab')" id="tab-directoryTab" class="nav-tab border-b-2 border-transparent py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-chart-line"></i> GP & PS Financial & Physical Report
+        </button>
+        <button onclick="switchTab('allocationTab')" id="tab-allocationTab" class="nav-tab border-b-2 border-transparent py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-2 whitespace-nowrap">
+          <i class="fa-solid fa-vault"></i> Fund Receipts (Admin Only) <span id="adminLockIndicator" class="text-amber-500 text-xs"><i class="fa-solid fa-shield-halved"></i></span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow w-full">
+      <div id="roleAlert" class="mb-6 p-4 rounded-xl border border-indigo-100 bg-indigo-50/70 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="p-2.5 bg-indigo-600 text-white rounded-xl shadow-sm"><i class="fa-solid fa-shield-cat text-lg"></i></div>
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-wider text-indigo-800">Active Jurisdiction & Authentication</span>
+            <h2 id="activeJurisdictionTitle" class="text-sm sm:text-base font-bold text-slate-900">District Administrator (Super Admin)</h2>
+            <p id="activeJurisdictionDesc" class="text-xs text-slate-600">Universal district coordination.</p>
+          </div>
+        </div>
+        <button onclick="openWorkModal()" id="quickAddBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold py-2 px-4 rounded-lg flex items-center gap-2 shadow-sm transition">
+          <i class="fa-solid fa-plus-circle"></i> Add New Work / Scheme
+        </button>
+      </div>
+
+      <!-- TAB 1: EXECUTIVE DASHBOARD -->
+      <section id="dashboardTab" class="space-y-6">
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-square-check text-emerald-600"></i> Work Execution & Completion Comparison
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span class="text-xs font-bold text-slate-500 uppercase">Total Schemes</span>
+              <div id="statTotalWorks" class="text-2xl font-black text-slate-900 mt-1">0</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Registered Schemes</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-blue-200 bg-blue-50/20 shadow-sm">
+              <span class="text-xs font-bold text-blue-700 uppercase">Physically Completed</span>
+              <div id="statPhysCompleted" class="text-2xl font-black text-blue-800 mt-1">0</div>
+              <div id="statPhysPercent" class="text-[10px] text-blue-600 font-bold mt-0.5">0% of Schemes</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-teal-200 bg-teal-50/20 shadow-sm">
+              <span class="text-xs font-bold text-teal-700 uppercase">Financially Completed</span>
+              <div id="statFinCompleted" class="text-2xl font-black text-teal-800 mt-1">0</div>
+              <div id="statFinPercent" class="text-[10px] text-teal-600 font-bold mt-0.5">0% of Schemes</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 shadow-sm">
+              <span class="text-xs font-bold text-emerald-800 uppercase">Overall Completed</span>
+              <div id="statOverallCompleted" class="text-2xl font-black text-emerald-900 mt-1">0</div>
+              <div id="statOverallPercent" class="text-[10px] text-emerald-600 font-bold mt-0.5">0% (Phys + Fin)</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-wallet text-indigo-600"></i> Grant Receipts (15th FC)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span class="text-xs font-bold text-cyan-600 uppercase">Tied Grant Received</span>
+              <div id="statTiedReceive" class="text-xl font-black text-cyan-700 mt-1">₹ 0</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span class="text-xs font-bold text-indigo-600 uppercase">Untied Grant Received</span>
+              <div id="statUntiedReceive" class="text-xl font-black text-indigo-700 mt-1">₹ 0</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-indigo-200 bg-indigo-50/30 shadow-sm">
+              <span class="text-xs font-bold text-slate-800 uppercase">Total Grant Received</span>
+              <div id="statTotalReceive" class="text-xl font-black text-slate-900 mt-1">₹ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+            <i class="fa-solid fa-receipt text-emerald-600"></i> Actual Expenditure Breakdown
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span class="text-xs font-bold text-cyan-700 uppercase">Tied Expenditure</span>
+              <div id="statTiedExp" class="text-xl font-black text-slate-900 mt-1">₹ 0</div>
+              <div id="statTiedUnspent" class="text-[10px] text-slate-500 mt-0.5">Tied Unspent: ₹ 0</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+              <span class="text-xs font-bold text-indigo-700 uppercase">Untied Expenditure</span>
+              <div id="statUntiedExp" class="text-xl font-black text-slate-900 mt-1">₹ 0</div>
+              <div id="statUntiedUnspent" class="text-[10px] text-slate-500 mt-0.5">Untied Unspent: ₹ 0</div>
+            </div>
+            <div class="bg-white p-4 rounded-xl border border-emerald-200 bg-emerald-50/30 shadow-sm">
+              <span class="text-xs font-bold text-emerald-800 uppercase">Total Expenditure</span>
+              <div id="statTotalExp" class="text-xl font-black text-emerald-900 mt-1">₹ 0</div>
+              <div id="statTotalUnspent" class="text-[10px] text-emerald-700 font-semibold mt-0.5">Total Unspent: ₹ 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-600"></i> Block-Wise Scheme Completion
+            </h3>
+            <div class="h-64"><canvas id="completionComparisonChart"></canvas></div>
+          </div>
+          <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
+              <i class="fa-solid fa-chart-column text-emerald-600"></i> Financial Progress (₹ in Lakhs)
+            </h3>
+            <div class="h-64"><canvas id="blockFinancialChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: WORKS REGISTRY -->
+      <section id="worksTab" class="hidden space-y-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center gap-2.5 justify-between">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+              <div class="relative flex-1 min-w-[180px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+                <input type="text" id="schemeSearch" oninput="renderWorksTable()" placeholder="Search Activity ID, Name, GP..." class="w-full text-xs pl-8 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+              </div>
+              <select id="filterBlock" onchange="populateGpFilter(); renderWorksTable();" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All Blocks</option>
+              </select>
+              <select id="filterEntity" onchange="renderWorksTable()" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All GP / PS</option>
+              </select>
+              <select id="filterSector" onchange="renderWorksTable()" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All Sectors</option>
+                <option value="15th FC Tied (Water & Sanitation)">15th FC Tied</option>
+                <option value="15th FC Untied">15th FC Untied</option>
+              </select>
+              <select id="filterFY" onchange="renderWorksTable()" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500">
+                <option value="ALL">All FY</option>
+                <option value="2024-25">2024-25</option>
+                <option value="2025-26">2025-26</option>
+              </select>
+              <select id="filterCompletion" onchange="renderWorksTable()" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 font-medium text-emerald-800">
+                <option value="ALL">All Completion</option>
+                <option value="PHYS_COMPLETED">Physically Completed</option>
+                <option value="FIN_COMPLETED">Financially Completed</option>
+                <option value="OVERALL_COMPLETED">Overall Completed</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportWorksCSV()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2 px-3 rounded-lg flex items-center gap-1">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
+              <button onclick="openWorkModal()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-3 rounded-lg flex items-center gap-1">
+                <i class="fa-solid fa-plus"></i> New Work
+              </button>
+            </div>
+          </div>
+
+          <!-- Date Filtering Sub-Bar -->
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-slate-600 flex items-center gap-1">
+              <i class="fa-solid fa-calendar-days text-indigo-600"></i> Filter By Date:
+            </span>
+            <select id="filterDateType" onchange="renderWorksTable()" class="p-1.5 border rounded-lg bg-slate-50 font-medium text-slate-700">
+              <option value="ALL">Any Date Type</option>
+              <option value="tenderDate">Tender Date</option>
+              <option value="woDate">Work Order Date</option>
+              <option value="physCompDate">Physical Completion Date</option>
+              <option value="billDate">RA / Final Bill Date</option>
+            </select>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400 text-[11px]">From:</span>
+              <input type="date" id="filterDateFrom" onchange="renderWorksTable()" class="p-1 border rounded-lg text-xs" />
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-slate-400 text-[11px]">To:</span>
+              <input type="date" id="filterDateTo" onchange="renderWorksTable()" class="p-1 border rounded-lg text-xs" />
+            </div>
+            <button onclick="clearDateFilters()" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded text-[11px] font-semibold">
+              Clear Dates
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[600px]">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-50 text-slate-700 uppercase font-semibold sticky top-0 z-10 border-b">
+                <tr>
+                  <th class="p-3">#</th>
+                  <th class="p-3">Activity ID & Scheme Name</th>
+                  <th class="p-3">Block / GP / PS</th>
+                  <th class="p-3">Sector & FY</th>
+                  <th class="p-3">Est. Amount (₹)</th>
+                  <th class="p-3">Tender Details</th>
+                  <th class="p-3">Work Order Details</th>
+                  <th class="p-3">Physical Progress</th>
+                  <th class="p-3">Exp & Bill Details</th>
+                  <th class="p-3 text-center">Completion</th>
+                  <th class="p-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="worksTableBody" class="divide-y divide-slate-100">
+                <!-- Populated Dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GP & PS FINANCIAL & PHYSICAL REPORT -->
+      <section id="directoryTab" class="hidden space-y-4">
+        <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-slate-900">GP & PS FINANCIAL & PHYSICAL REPORT</h3>
+              <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-black uppercase">Official MIS Report</span>
+            </div>
+            <p id="reportScopeNotice" class="text-xs text-slate-500 mt-1">
+              Comprehensive report of Receipts, Expenditures, Tender Stages, Work Orders, and RA Bill Execution.
+            </p>
+            <div class="mt-2 text-[11px] font-mono font-medium text-slate-600 flex items-center gap-1.5">
+              <i class="fa-solid fa-clock text-indigo-600"></i>
+              <span>Report Generated On: <strong id="ledgerReportTimestamp" class="text-slate-900 underline decoration-indigo-300">--</strong></span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 w-full md:w-auto flex-wrap no-print">
+            <button onclick="exportLedgerSpreadsheet()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3.5 rounded-lg flex items-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-file-excel"></i> Download Spreadsheet (.CSV)
+            </button>
+            <button onclick="downloadLedgerPDF()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3.5 rounded-lg flex items-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-file-pdf"></i> Download / Print PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-center justify-between no-print">
+          <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto flex-1">
+            <div class="relative flex-1 min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="reportSearch" oninput="renderDirectoryTable()" placeholder="Search GP / PS name, Block..." class="w-full text-xs pl-8 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <select id="reportFilterBlock" onchange="renderDirectoryTable()" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-slate-700">
+              <option value="ALL">All Blocks</option>
+            </select>
+            <select id="reportFilterTier" onchange="renderDirectoryTable()" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white font-medium text-slate-700">
+              <option value="ALL">All Tiers (GPs + PS)</option>
+              <option value="GP">Gram Panchayats (GPs)</option>
+              <option value="PS">Panchayat Samities (PS)</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+            <button onclick="resetReportFilters()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-2 px-3 rounded-lg flex items-center gap-1 transition">
+              <i class="fa-solid fa-rotate-left"></i> Reset Filter
+            </button>
+            <button onclick="renderDirectoryTable()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-3.5 rounded-lg flex items-center gap-1 shadow transition">
+              <i class="fa-solid fa-filter"></i> Generate Report
+            </button>
+          </div>
+        </div>
+
+        <div id="printableLedgerArea" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="hidden print:block p-4 border-b border-slate-200 text-center space-y-1">
+            <h2 class="text-lg font-black text-slate-900 uppercase">Government of West Bengal - Department of Panchayats & Rural Development</h2>
+            <h3 class="text-sm font-bold text-slate-700">15th Finance Commission Monitoring Information System - Jalpaiguri District</h3>
+            <p class="text-xs text-slate-500 font-bold uppercase">GP & PS FINANCIAL & PHYSICAL REPORT</p>
+            <p class="text-xs font-mono text-slate-600 font-semibold" id="printOnlyTimestamp">Report Date & Time: --</p>
+          </div>
+
+          <div class="overflow-x-auto max-h-[650px]">
+            <table class="w-full text-left text-slate-600 text-[11px] border-collapse">
+              <thead class="bg-slate-100 text-slate-700 uppercase font-bold sticky top-0 z-10 border-b">
+                <tr class="border-b border-slate-300 text-[10px]">
+                  <th colspan="3" class="p-2 text-center bg-slate-200/80 text-slate-800">Administrative Unit</th>
+                  <th colspan="3" class="p-2 text-center bg-cyan-100/70 text-cyan-900 border-l border-slate-300">Grant Receipts (₹)</th>
+                  <th colspan="3" class="p-2 text-center bg-emerald-100/70 text-emerald-900 border-l border-slate-300">Expenditure Status (₹)</th>
+                  <th colspan="7" class="p-2 text-center bg-blue-100/70 text-blue-900 border-l border-slate-300">Physical Progress & Tender Stages (No. of Works)</th>
+                  <th colspan="5" class="p-2 text-center bg-teal-100/70 text-teal-900 border-l border-slate-300">Financial & Bill Stages (No. of Works)</th>
+                </tr>
+                <tr class="text-[10px]">
+                  <th class="p-2">#</th>
+                  <th class="p-2">Block Name</th>
+                  <th class="p-2">Gram Panchayat / PS</th>
+                  <th class="p-2 text-cyan-900 bg-cyan-50/50 border-l">Tied Rec</th>
+                  <th class="p-2 text-indigo-900 bg-indigo-50/50">Untied Rec</th>
+                  <th class="p-2 text-slate-900 font-black bg-slate-200">Total Rec</th>
+                  <th class="p-2 text-emerald-900 bg-emerald-50/50 border-l">Total Exp</th>
+                  <th class="p-2">Unspent</th>
+                  <th class="p-2">% Exp</th>
+                  <th class="p-2 text-center bg-blue-50/60 border-l text-slate-700">Under Plan</th>
+                  <th class="p-2 text-center bg-blue-50/60 text-purple-700">Under Tender</th>
+                  <th class="p-2 text-center bg-blue-50/60 text-indigo-700 font-bold">Tender Done</th>
+                  <th class="p-2 text-center bg-blue-50/60 text-emerald-700 font-bold">WO Done</th>
+                  <th class="p-2 text-center bg-blue-50/60 text-amber-700">&lt;50%</th>
+                  <th class="p-2 text-center bg-blue-50/60 text-indigo-700">50-99%</th>
+                  <th class="p-2 text-center bg-blue-100 text-blue-900 font-black">Phys 100%</th>
+                  <th class="p-2 text-center bg-teal-50/60 border-l text-slate-600">1st RA</th>
+                  <th class="p-2 text-center bg-teal-50/60 text-slate-600">2nd RA</th>
+                  <th class="p-2 text-center bg-teal-50/60 text-slate-600">3rd RA</th>
+                  <th class="p-2 text-center bg-teal-100 text-teal-900 font-bold">Final Bill</th>
+                  <th class="p-2 text-center bg-emerald-200 text-emerald-950 font-black">Overall Done</th>
+                </tr>
+              </thead>
+              <tbody id="directoryTableBody" class="divide-y divide-slate-200">
+                <!-- Populated Dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FUND RECEIPTS (ADMIN EXCLUSIVE CONTROL) -->
+      <section id="allocationTab" class="hidden space-y-4">
+        <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl flex items-start gap-3">
+          <div class="p-2 bg-amber-600 text-white rounded-lg mt-0.5"><i class="fa-solid fa-lock"></i></div>
+          <div>
+            <h3 class="text-sm font-bold text-amber-900">District Administrator Authorization Control</h3>
+            <p class="text-xs text-amber-800">
+              <strong>Rule:</strong> Gram Panchayats and Panchayat Samities are strictly prohibited from editing or modifying the 15th FC Tied or Untied receipts. Only District Admin can configure grant allocations.
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-2.5 items-center justify-between">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+            <div class="relative flex-1 min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
+              <input type="text" id="receiptSearch" oninput="renderAllocationTable()" placeholder="Search GP / PS Name or Block..." class="w-full text-xs pl-8 pr-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none" />
+            </div>
+            <select id="receiptFilterBlock" onchange="renderAllocationTable()" class="text-xs p-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 bg-white font-medium">
+              <option value="ALL">All Blocks</option>
+            </select>
+          </div>
+          <span id="allocationStatusTag" class="text-xs font-semibold px-2.5 py-1 bg-green-100 text-green-700 rounded-md">Admin Mode Active</span>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto max-h-[600px]">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-100 text-slate-700 uppercase font-semibold border-b">
+                <tr>
+                  <th class="p-3">#</th>
+                  <th class="p-3">Block</th>
+                  <th class="p-3">Jurisdiction / Entity Name</th>
+                  <th class="p-3 text-cyan-800 font-bold">15th FC Tied (₹)</th>
+                  <th class="p-3 text-indigo-800 font-bold">15th FC Untied (₹)</th>
+                  <th class="p-3 text-slate-900 font-black">Total Receive (₹)</th>
+                  <th class="p-3 text-center">Action / Status</th>
+                </tr>
+              </thead>
+              <tbody id="allocationTableBody" class="divide-y divide-slate-100">
+                <!-- Populated Dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- WORK ADD / EDIT MODAL (RE-ENGINEERED TO PREVENT BLOCKED SAVES) -->
+  <div id="workModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl space-y-4 my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 id="workModalTitle" class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-folder-plus text-indigo-600"></i> Add New 15th FC Scheme
+        </h3>
+        <button onclick="closeWorkModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="workForm" onsubmit="saveWork(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="workIdInput" />
+        <input type="hidden" id="workBlockHidden" />
+        <input type="hidden" id="workEntityHidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Block Name *</label>
+            <select id="workBlockInput" onchange="populateModalEntities()" class="w-full p-2.5 border rounded-lg bg-white" required></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Gram Panchayat / PS *</label>
+            <select id="workEntityInput" class="w-full p-2.5 border rounded-lg bg-white" required></select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Financial Year *</label>
+            <select id="workFYInput" class="w-full p-2.5 border rounded-lg bg-white font-medium" required>
+              <option value="2024-25">2024-25</option>
+              <option value="2025-26">2025-26</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Activity ID (e-GramSwaraj) *</label>
+            <input type="text" id="workActivityIdInput" placeholder="e.g. 15FC-90218" class="w-full p-2.5 border rounded-lg" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Fund Sector *</label>
+            <select id="workSectorInput" class="w-full p-2.5 border rounded-lg font-bold text-indigo-700 bg-white" required>
+              <option value="15th FC Tied (Water & Sanitation)">15th FC Tied (Water & Sanitation)</option>
+              <option value="15th FC Untied">15th FC Untied</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Estimated Amount (₹) *</label>
+            <input type="number" step="0.01" id="workEstInput" placeholder="0.00" class="w-full p-2.5 border rounded-lg font-semibold" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Name of the Activity / Work Description *</label>
+          <textarea id="workNameInput" rows="2" placeholder="Enter complete work description, location, SAMSAD..." class="w-full p-2.5 border rounded-lg" required></textarea>
+        </div>
+
+        <!-- STEP 1: Tender Stage & Tender Date -->
+        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <div class="font-bold text-slate-700 flex items-center gap-1.5 text-xs">
+            <i class="fa-solid fa-gavel text-indigo-600"></i> Tender Process & Tender Date
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tender Status *</label>
+              <select id="workTenderStatusInput" onchange="handleFormConditionalVisibility()" class="w-full p-2.5 border rounded-lg bg-white font-semibold text-indigo-800" required>
+                <option value="Under Planning">Under Planning</option>
+                <option value="Under Tender">Under Tender</option>
+                <option value="Tender Completed">Tender Completed</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tender Amount (₹)</label>
+              <input type="number" step="0.01" id="workTenderAmountInput" placeholder="0.00" class="w-full p-2.5 border rounded-lg disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Tender Date</label>
+              <input type="date" id="workTenderDateInput" class="w-full p-2.5 border rounded-lg bg-white disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Work Order, Physical Execution & Dates -->
+        <div id="sectionWorkOrder" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <div class="font-bold text-slate-700 flex items-center gap-1.5 text-xs">
+            <i class="fa-solid fa-file-contract text-emerald-600"></i> Work Order, Physical Progress & Completion Date
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Work Order Issued? *</label>
+              <select id="workOrderIssuedInput" onchange="handleFormConditionalVisibility()" class="w-full p-2.5 border rounded-lg bg-white disabled:bg-slate-200 disabled:text-slate-400">
+                <option value="No">No</option>
+                <option value="Yes">Yes</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Work Order Value (₹)</label>
+              <input type="number" step="0.01" id="workOrderValueInput" placeholder="0.00" class="w-full p-2.5 border rounded-lg disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Work Order Date</label>
+              <input type="date" id="workOrderDateInput" class="w-full p-2.5 border rounded-lg bg-white disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Physical Progress Status *</label>
+              <select id="workProgressInput" onchange="handleFormConditionalVisibility()" class="w-full p-2.5 border rounded-lg bg-white disabled:bg-slate-200 disabled:text-slate-400 font-bold text-slate-800">
+                <option value="<25%">&lt; 25%</option>
+                <option value="25-<50%">25 - &lt;50%</option>
+                <option value="50-<75%">50 - &lt;75%</option>
+                <option value="75-100%">75 - 100%</option>
+                <option value="Completed">Completed (100% - Physically Complete)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Physical Completion Date</label>
+              <input type="date" id="workPhysCompDateInput" class="w-full p-2.5 border rounded-lg bg-white disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Expenditure, Bill Stages & Dates -->
+        <div id="sectionExpenditure" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <div class="font-bold text-slate-700 flex items-center gap-1.5 text-xs">
+            <i class="fa-solid fa-receipt text-amber-600"></i> Expenditure, RA Bill Date & Final Bill Date
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-emerald-800 mb-1">Total Expenditure Booked (₹)</label>
+              <input type="number" step="0.01" id="workExpInput" placeholder="0.00" class="w-full p-2.5 border rounded-lg font-bold text-emerald-700 bg-emerald-50/30 disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Bill Stage *</label>
+              <select id="workBillStageInput" onchange="handleFormConditionalVisibility()" class="w-full p-2.5 border rounded-lg bg-white font-bold text-teal-800 disabled:bg-slate-200 disabled:text-slate-400">
+                <option value="1st RA Bill">1st RA Bill</option>
+                <option value="2nd RA Bill">2nd RA Bill</option>
+                <option value="3rd RA Bill">3rd RA Bill</option>
+                <option value="Final Bill">Final Bill (Financially Complete)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">RA Bill Date</label>
+              <input type="date" id="workRABillDateInput" class="w-full p-2.5 border rounded-lg bg-white disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+            <div>
+              <label class="block font-semibold text-teal-800 mb-1">Final Bill Date</label>
+              <input type="date" id="workFinalBillDateInput" class="w-full p-2.5 border rounded-lg bg-white font-medium disabled:bg-slate-200 disabled:text-slate-400" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t">
+          <button type="button" onclick="closeWorkModal()" class="text-xs px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+          <button type="submit" class="text-xs px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow">Save Scheme</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOTAL RECEIVE EDIT MODAL (DISTRICT ADMIN ONLY) -->
+  <div id="receiveModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+          <i class="fa-solid fa-lock-open text-amber-600"></i> Set 15th FC Tied & Untied Grants
+        </h3>
+        <button onclick="closeReceiveModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="receiveForm" onsubmit="saveTotalReceive(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="receiveEntityKeyInput" />
+        
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Selected Entity</label>
+          <input type="text" id="receiveEntityNameInput" class="w-full p-2.5 border bg-slate-50 text-slate-600 rounded-lg font-medium" readonly />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-cyan-800 mb-1">15th FC Tied Grant (₹) *</label>
+            <input type="number" step="0.01" id="receiveTiedInput" oninput="calculateModalTotalReceive()" class="w-full p-2.5 border rounded-lg font-bold text-cyan-700 bg-cyan-50/40" required />
+          </div>
+          <div>
+            <label class="block font-semibold text-indigo-800 mb-1">15th FC Untied Grant (₹) *</label>
+            <input type="number" step="0.01" id="receiveUntiedInput" oninput="calculateModalTotalReceive()" class="w-full p-2.5 border rounded-lg font-bold text-indigo-700 bg-indigo-50/40" required />
+          </div>
+        </div>
+
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-700 uppercase">Calculated Total Receive:</span>
+            <span id="modalTotalReceiveDisplay" class="text-sm font-black text-slate-900">₹ 0.00</span>
+          </div>
+          <span class="text-[10px] text-slate-400">Sum of 15th FC Tied + Untied allocations.</span>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t">
+          <button type="button" onclick="closeReceiveModal()" class="text-xs px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg font-semibold">Cancel</button>
+          <button type="submit" class="text-xs px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-lg font-semibold shadow">Save Allocations</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 4. APPLICATION SCRIPT ENGINE ==================== -->
+  <script>
+    // --- 1. CORE MASTER DATA ENTITIES ---
+    const INITIAL_ENTITIES = [
+      // BANARHAT (7 GPs)
+      { block: 'BANARHAT', name: 'BANARHAT I', type: 'GP', tiedReceive: 1427743.76, untiedReceive: 1427743.77 },
+      { block: 'BANARHAT', name: 'BANARHAT II', type: 'GP', tiedReceive: 1179565.26, untiedReceive: 1179565.27 },
+      { block: 'BANARHAT', name: 'BINNAGURI', type: 'GP', tiedReceive: 2087083.95, untiedReceive: 2087083.96 },
+      { block: 'BANARHAT', name: 'CHAMURCHI', type: 'GP', tiedReceive: 2489848.13, untiedReceive: 2489848.13 },
+      { block: 'BANARHAT', name: 'SAKOYAJHORA I', type: 'GP', tiedReceive: 2355055.87, untiedReceive: 2355055.87 },
+      { block: 'BANARHAT', name: 'SALBARI I', type: 'GP', tiedReceive: 1344501.46, untiedReceive: 1344501.47 },
+      { block: 'BANARHAT', name: 'SALBARI II', type: 'GP', tiedReceive: 906341.39, untiedReceive: 906341.40 },
+      // DHUPGURI (9 GPs)
+      { block: 'DHUPGURI', name: 'BAROGHARIA', type: 'GP', tiedReceive: 2262190.25, untiedReceive: 2262190.26 },
+      { block: 'DHUPGURI', name: 'GADHEARKUTHI', type: 'GP', tiedReceive: 2101166.36, untiedReceive: 2101166.36 },
+      { block: 'DHUPGURI', name: 'GADONG I', type: 'GP', tiedReceive: 1898900.09, untiedReceive: 1898900.10 },
+      { block: 'DHUPGURI', name: 'GADONG II', type: 'GP', tiedReceive: 2126807.97, untiedReceive: 2126807.97 },
+      { block: 'DHUPGURI', name: 'JHARALTAGRAM I', type: 'GP', tiedReceive: 1098557.13, untiedReceive: 1098557.14 },
+      { block: 'DHUPGURI', name: 'JHARALTAGRAM II', type: 'GP', tiedReceive: 625958.46, untiedReceive: 625958.46 },
+      { block: 'DHUPGURI', name: 'MAGURMARI I', type: 'GP', tiedReceive: 2112310.25, untiedReceive: 2112310.26 },
+      { block: 'DHUPGURI', name: 'MAGURMARI II', type: 'GP', tiedReceive: 2108551.56, untiedReceive: 2108551.57 },
+      { block: 'DHUPGURI', name: 'SAKOYAJHORA II', type: 'GP', tiedReceive: 869164.63, untiedReceive: 869164.64 },
+      // SADAR (14 GPs)
+      { block: 'SADAR', name: 'ARABINDA', type: 'GP', tiedReceive: 1375890.20, untiedReceive: 1375890.21 },
+      { block: 'SADAR', name: 'BAHADUR', type: 'GP', tiedReceive: 3591492.84, untiedReceive: 3591492.85 },
+      { block: 'SADAR', name: 'BAROPATIA NUTANBOS', type: 'GP', tiedReceive: 1425935.21, untiedReceive: 1425935.21 },
+      { block: 'SADAR', name: 'BELAKOBA', type: 'GP', tiedReceive: 1930804.02, untiedReceive: 1930804.03 },
+      { block: 'SADAR', name: 'BOALMARI NANDANPUR', type: 'GP', tiedReceive: 1152336.14, untiedReceive: 1152336.14 },
+      { block: 'SADAR', name: 'GARALBARI', type: 'GP', tiedReceive: 1423775.57, untiedReceive: 1423775.58 },
+      { block: 'SADAR', name: 'KHARIA', type: 'GP', tiedReceive: 2898160.66, untiedReceive: 2898160.67 },
+      { block: 'SADAR', name: 'KHARIJA BERUBARI I', type: 'GP', tiedReceive: 1136594.80, untiedReceive: 1136594.80 },
+      { block: 'SADAR', name: 'KHARIJA BERUBARI II', type: 'GP', tiedReceive: 746499.26, untiedReceive: 746499.27 },
+      { block: 'SADAR', name: 'MONDALGHAT', type: 'GP', tiedReceive: 1045761.07, untiedReceive: 1045761.07 },
+      { block: 'SADAR', name: 'NAGAR BERUBARI', type: 'GP', tiedReceive: 1538955.99, untiedReceive: 1538956.00 },
+      { block: 'SADAR', name: 'PAHARPUR', type: 'GP', tiedReceive: 3049035.97, untiedReceive: 3049035.98 },
+      { block: 'SADAR', name: 'PATKATA', type: 'GP', tiedReceive: 857195.87, untiedReceive: 857195.88 },
+      { block: 'SADAR', name: 'SOUTH BERUBARI', type: 'GP', tiedReceive: 1293557.45, untiedReceive: 1293557.46 },
+      // KRANTI (6 GPs)
+      { block: 'KRANTI', name: 'CHANGMARI', type: 'GP', tiedReceive: 819884.59, untiedReceive: 819884.60 },
+      { block: 'KRANTI', name: 'CHAPADANGA', type: 'GP', tiedReceive: 974447.13, untiedReceive: 974447.14 },
+      { block: 'KRANTI', name: 'JKRANTI', type: 'GP', tiedReceive: 609078.40, untiedReceive: 609078.41 },
+      { block: 'KRANTI', name: 'LATAGURI', type: 'GP', tiedReceive: 892369.34, untiedReceive: 892369.35 },
+      { block: 'KRANTI', name: 'MOULANI', type: 'GP', tiedReceive: 775371.62, untiedReceive: 775371.63 },
+      { block: 'KRANTI', name: 'RAJADANGA', type: 'GP', tiedReceive: 2105794.12, untiedReceive: 2105794.12 },
+      // MAL (6 GPs)
+      { block: 'MAL', name: 'BAGRAKOTE', type: 'GP', tiedReceive: 2195788.14, untiedReceive: 2195788.15 },
+      { block: 'MAL', name: 'DAMDIM', type: 'GP', tiedReceive: 3748774.86, untiedReceive: 3748774.87 },
+      { block: 'MAL', name: 'KUMLAI', type: 'GP', tiedReceive: 1338353.99, untiedReceive: 1338354.00 },
+      { block: 'MAL', name: 'OODLABARI', type: 'GP', tiedReceive: 2559939.62, untiedReceive: 2559939.63 },
+      { block: 'MAL', name: 'RUNGAMUTTEE', type: 'GP', tiedReceive: 2143283.40, untiedReceive: 2143283.41 },
+      { block: 'MAL', name: 'TESIMLA', type: 'GP', tiedReceive: 469678.83, untiedReceive: 469678.84 },
+      // MATIALI (5 GPs)
+      { block: 'MATIALI', name: 'BIDHANNAGAR', type: 'GP', tiedReceive: 1507111.29, untiedReceive: 1507111.30 },
+      { block: 'MATIALI', name: 'INDONG MATIALI', type: 'GP', tiedReceive: 2814471.51, untiedReceive: 2814471.52 },
+      { block: 'MATIALI', name: 'MATIALI BATABARI I', type: 'GP', tiedReceive: 580844.87, untiedReceive: 580844.88 },
+      { block: 'MATIALI', name: 'MATIALAI BATABARI II', type: 'GP', tiedReceive: 1051395.93, untiedReceive: 1051395.94 },
+      { block: 'MATIALI', name: 'MATIALI HAT', type: 'GP', tiedReceive: 1315493.73, untiedReceive: 1315493.73 },
+      // MAYNAGURI (16 GPs)
+      { block: 'MAYNAGURI', name: 'AMGURI', type: 'GP', tiedReceive: 1908303.60, untiedReceive: 1908303.60 },
+      { block: 'MAYNAGURI', name: 'BARNIS', type: 'GP', tiedReceive: 1642945.16, untiedReceive: 1642945.16 },
+      { block: 'MAYNAGURI', name: 'CHURABHANDAR', type: 'GP', tiedReceive: 1801273.04, untiedReceive: 1801273.05 },
+      { block: 'MAYNAGURI', name: 'DHARMAPUR', type: 'GP', tiedReceive: 1112497.06, untiedReceive: 1112497.07 },
+      { block: 'MAYNAGURI', name: 'DOMOHONI I', type: 'GP', tiedReceive: 923941.73, untiedReceive: 923941.74 },
+      { block: 'MAYNAGURI', name: 'DOMOHONI II', type: 'GP', tiedReceive: 604657.26, untiedReceive: 604657.27 },
+      { block: 'MAYNAGURI', name: 'KHAGRABARI I', type: 'GP', tiedReceive: 1603945.91, untiedReceive: 1603945.92 },
+      { block: 'MAYNAGURI', name: 'KHAGRABARI II', type: 'GP', tiedReceive: 1266279.85, untiedReceive: 1266279.86 },
+      { block: 'MAYNAGURI', name: 'MADHABDANGA I', type: 'GP', tiedReceive: 1387897.96, untiedReceive: 1387897.96 },
+      { block: 'MAYNAGURI', name: 'MADHABDANGA II', type: 'GP', tiedReceive: 723949.48, untiedReceive: 723949.49 },
+      { block: 'MAYNAGURI', name: 'MAYNAGURI', type: 'GP', tiedReceive: 2317205.00, untiedReceive: 2317205.01 },
+      { block: 'MAYNAGURI', name: 'PADAMOTI I', type: 'GP', tiedReceive: 586523.60, untiedReceive: 586523.60 },
+      { block: 'MAYNAGURI', name: 'PADAMOTI II', type: 'GP', tiedReceive: 977686.17, untiedReceive: 977686.17 },
+      { block: 'MAYNAGURI', name: 'RAMSHAI', type: 'GP', tiedReceive: 1176662.59, untiedReceive: 1176662.60 },
+      { block: 'MAYNAGURI', name: 'SAPTIABARI I', type: 'GP', tiedReceive: 732524.73, untiedReceive: 732524.74 },
+      { block: 'MAYNAGURI', name: 'SAPTIBARI II', type: 'GP', tiedReceive: 533383.21, untiedReceive: 533383.22 },
+      // NAGRAKATA (5 GPs)
+      { block: 'NAGRAKATA', name: 'ANGRABHASA I', type: 'GP', tiedReceive: 568350.35, untiedReceive: 568350.36 },
+      { block: 'NAGRAKATA', name: 'ANGRABHASA II', type: 'GP', tiedReceive: 1029657.69, untiedReceive: 1029657.69 },
+      { block: 'NAGRAKATA', name: 'CHAMPAGURI', type: 'GP', tiedReceive: 2682871.18, untiedReceive: 2682871.18 },
+      { block: 'NAGRAKATA', name: 'LUKSAN', type: 'GP', tiedReceive: 2080865.80, untiedReceive: 2080865.81 },
+      { block: 'NAGRAKATA', name: 'SULKAPARA', type: 'GP', tiedReceive: 938573.50, untiedReceive: 938573.51 },
+      // RAJGANJ (12 GPs)
+      { block: 'RAJGANJ', name: 'BINNAGURI', type: 'GP', tiedReceive: 990192.74, untiedReceive: 990192.75 },
+      { block: 'RAJGANJ', name: 'DABGRAM I', type: 'GP', tiedReceive: 1011661.13, untiedReceive: 1011661.14 },
+      { block: 'RAJGANJ', name: 'DABGRAM II', type: 'GP', tiedReceive: 3822913.98, untiedReceive: 3822913.99 },
+      { block: 'RAJGANJ', name: 'FULBARI I', type: 'GP', tiedReceive: 1825778.00, untiedReceive: 1825778.00 },
+      { block: 'RAJGANJ', name: 'FULBARI II', type: 'GP', tiedReceive: 3485284.30, untiedReceive: 3485284.31 },
+      { block: 'RAJGANJ', name: 'KUKURJAN', type: 'GP', tiedReceive: 2197645.93, untiedReceive: 2197645.94 },
+      { block: 'RAJGANJ', name: 'MAJHIALI', type: 'GP', tiedReceive: 717609.38, untiedReceive: 717609.38 },
+      { block: 'RAJGANJ', name: 'MANTADARI', type: 'GP', tiedReceive: 1361944.81, untiedReceive: 1361944.82 },
+      { block: 'RAJGANJ', name: 'PANIKAURI', type: 'GP', tiedReceive: 917154.25, untiedReceive: 917154.26 },
+      { block: 'RAJGANJ', name: 'SANNYASIKATA', type: 'GP', tiedReceive: 1270121.25, untiedReceive: 1270121.26 },
+      { block: 'RAJGANJ', name: 'SIKARPUR', type: 'GP', tiedReceive: 1515273.18, untiedReceive: 1515273.19 },
+      { block: 'RAJGANJ', name: 'SUKHANI', type: 'GP', tiedReceive: 532550.98, untiedReceive: 532550.99 },
+      // 9 PANCHAYAT SAMITIES (BLOCK LEVEL)
+      { block: 'BANARHAT', name: 'BANARHAT PS', type: 'PS', tiedReceive: 4250000.00, untiedReceive: 4250000.00 },
+      { block: 'DHUPGURI', name: 'DHUPGURI PS', type: 'PS', tiedReceive: 6000000.00, untiedReceive: 6000000.00 },
+      { block: 'SADAR', name: 'JALPAIGURI SADAR PS', type: 'PS', tiedReceive: 7700000.00, untiedReceive: 7700000.00 },
+      { block: 'KRANTI', name: 'KRANTI PS', type: 'PS', tiedReceive: 3100000.00, untiedReceive: 3100000.00 },
+      { block: 'MAL', name: 'MAL PS', type: 'PS', tiedReceive: 4750000.00, untiedReceive: 4750000.00 },
+      { block: 'MATIALI', name: 'MATIALI PS', type: 'PS', tiedReceive: 2900000.00, untiedReceive: 2900000.00 },
+      { block: 'MAYNAGURI', name: 'MAYNAGURI PS', type: 'PS', tiedReceive: 7100000.00, untiedReceive: 7100000.00 },
+      { block: 'NAGRAKATA', name: 'NAGRAKATA PS', type: 'PS', tiedReceive: 3550000.00, untiedReceive: 3550000.00 },
+      { block: 'RAJGANJ', name: 'RAJGANJ PS', type: 'PS', tiedReceive: 8400000.00, untiedReceive: 8400000.00 }
+    ];
+
+    const INITIAL_WORKS = [
+      { id: 'W-101', activityId: '15FC/BAN/01', block: 'BANARHAT', entity: 'BANARHAT I', fy: '2024-25', sector: '15th FC Untied', name: 'Construction of concrete drain near Banarhat Bazar', est: 450000, tenderStatus: 'Tender Completed', tenderAmount: 440000, tenderDate: '2024-05-10', woIssued: 'Yes', woValue: 435000, woDate: '2024-06-01', progress: '75-100%', physCompDate: '', exp: 320000, billStage: '2nd RA Bill', raBillDate: '2024-11-15', finalBillDate: '' },
+      { id: 'W-102', activityId: '15FC/SAD/04', block: 'SADAR', entity: 'ARABINDA', fy: '2024-25', sector: '15th FC Tied (Water & Sanitation)', name: 'Installation of Solar Drinking Water Treatment Unit', est: 850000, tenderStatus: 'Tender Completed', tenderAmount: 820000, tenderDate: '2024-04-12', woIssued: 'Yes', woValue: 815000, woDate: '2024-05-05', progress: 'Completed', physCompDate: '2024-10-20', exp: 815000, billStage: 'Final Bill', raBillDate: '', finalBillDate: '2024-12-05' },
+      { id: 'W-103', activityId: '15FC/MAY/12', block: 'MAYNAGURI', entity: 'MAYNAGURI', fy: '2025-26', sector: '15th FC Tied (Water & Sanitation)', name: 'Renovation of Community Sanitary Complex at Ward 4', est: 320000, tenderStatus: 'Tender Completed', tenderAmount: 310000, tenderDate: '2025-06-15', woIssued: 'Yes', woValue: 305000, woDate: '2025-07-01', progress: 'Completed', physCompDate: '2025-11-10', exp: 200000, billStage: '2nd RA Bill', raBillDate: '2025-12-01', finalBillDate: '' },
+      { id: 'W-104', activityId: '15FC/PS/RAJ/01', block: 'RAJGANJ', entity: 'RAJGANJ PS', fy: '2024-25', sector: '15th FC Untied', name: 'Inter-Panchayat culvert & link road upgrade', est: 1850000, tenderStatus: 'Tender Completed', tenderAmount: 1800000, tenderDate: '2024-03-20', woIssued: 'Yes', woValue: 1780000, woDate: '2024-04-18', progress: '25-<50%', physCompDate: '', exp: 1780000, billStage: 'Final Bill', raBillDate: '', finalBillDate: '2024-09-30' },
+      { id: 'W-105', activityId: '15FC/MAL/08', block: 'MAL', entity: 'DAMDIM', fy: '2025-26', sector: '15th FC Tied (Water & Sanitation)', name: 'Sinking of deep tubewell with pipeline extension', est: 650000, tenderStatus: 'Under Planning', tenderAmount: 0, tenderDate: '', woIssued: 'No', woValue: 0, woDate: '', progress: 'Under Planning', physCompDate: '', exp: 0, billStage: '1st RA Bill', raBillDate: '', finalBillDate: '' }
+    ];
+
+    function cleanAuthKey(str) {
+      if (!str) return '';
+      return str.toString().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    const AUTH_STORE = {};
+
+    function registerUserAlias(alias, userObj) {
+      const key = cleanAuthKey(alias);
+      if (key) AUTH_STORE[key] = userObj;
+    }
+
+    const adminUser = { role: 'ADMIN', block: 'ALL', entity: 'ALL', password: 'admin123', displayName: 'District Administrator' };
+    registerUserAlias('ADMIN', adminUser);
+    registerUserAlias('DISTRICT_ADMIN', adminUser);
+
+    INITIAL_ENTITIES.forEach(e => {
+      if (e.type === 'PS') {
+        const psObj = { role: 'PS', block: e.block, entity: e.name, password: 'ps123', displayName: `${e.block} Panchayat Samiti` };
+        registerUserAlias(`PS_${e.block}`, psObj);
+        registerUserAlias(`PS_${e.name}`, psObj);
+        registerUserAlias(`${e.block}_PS`, psObj);
+        registerUserAlias(e.name, psObj);
+      } else {
+        const gpObj = { role: 'GP', block: e.block, entity: e.name, password: 'gp123', displayName: `${e.name} GP (${e.block})` };
+        registerUserAlias(`GP_${e.name}`, gpObj);
+        registerUserAlias(`${e.name}_GP`, gpObj);
+        registerUserAlias(e.name, gpObj);
+      }
+    });
+
+    let appEntities = JSON.parse(localStorage.getItem('fc_entities_v15')) || INITIAL_ENTITIES;
+    let appWorks = JSON.parse(localStorage.getItem('fc_works_v15')) || INITIAL_WORKS;
+    let currentUserSession = JSON.parse(sessionStorage.getItem('fc_auth_session')) || null;
+
+    let finChartInstance = null;
+    let completionChartInstance = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (currentUserSession) {
+        bootstrapWorkspace();
+      } else {
+        const screen = document.getElementById('loginScreen');
+        if (screen) screen.classList.remove('hidden');
+      }
+    });
+
+    function saveState() {
+      localStorage.setItem('fc_entities_v15', JSON.stringify(appEntities));
+      localStorage.setItem('fc_works_v15', JSON.stringify(appWorks));
+    }
+
+    function getFormattedTimestamp() {
+      const now = new Date();
+      return now.toLocaleString('en-IN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      }) + ' IST';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const rawUser = document.getElementById('loginUsername').value.trim();
+      const rawPass = document.getElementById('loginPassword').value.trim();
+      const errBox = document.getElementById('loginErrorMsg');
+      const errText = document.getElementById('loginErrorText');
+
+      const lookupKey = cleanAuthKey(rawUser);
+      const userRecord = AUTH_STORE[lookupKey];
+
+      if (!userRecord || userRecord.password !== rawPass) {
+        errBox.classList.remove('hidden');
+        errText.innerText = 'Authentication Failed: Incorrect User ID or Password.';
+        return;
+      }
+
+      errBox.classList.add('hidden');
+      currentUserSession = {
+        role: userRecord.role,
+        block: userRecord.block,
+        entity: userRecord.entity,
+        displayName: userRecord.displayName
+      };
+
+      sessionStorage.setItem('fc_auth_session', JSON.stringify(currentUserSession));
+      bootstrapWorkspace();
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem('fc_auth_session');
+      currentUserSession = null;
+      document.getElementById('loginUsername').value = '';
+      document.getElementById('loginPassword').value = '';
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function bootstrapWorkspace() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      updateRoleDisplay();
+      populateFilters();
+      refreshAll();
+    }
+
+    function updateRoleDisplay() {
+      if (!currentUserSession) return;
+      document.getElementById('topUserBadge').innerText = currentUserSession.displayName;
+      document.getElementById('activeJurisdictionTitle').innerText = currentUserSession.displayName;
+      
+      const desc = document.getElementById('activeJurisdictionDesc');
+      const lockIcon = document.getElementById('adminLockIndicator');
+      const tag = document.getElementById('allocationStatusTag');
+      const notice = document.getElementById('reportScopeNotice');
+
+      if (currentUserSession.role === 'ADMIN') {
+        desc.innerText = 'Universal District Super Admin. Universal edit/delete rights and exclusive control to configure 15th FC Tied and Untied grant receipts.';
+        if (notice) notice.innerText = 'District-wide consolidated view covering all 9 Blocks, 80 Gram Panchayats and 9 Panchayat Samities.';
+        lockIcon.innerHTML = '<i class="fa-solid fa-unlock text-emerald-500"></i>';
+        if (tag) {
+          tag.className = 'text-xs font-semibold px-2.5 py-1 bg-green-100 text-green-700 rounded-md';
+          tag.innerText = 'Admin Control Active';
+        }
+      } else if (currentUserSession.role === 'PS') {
+        desc.innerText = `Logged in as [${currentUserSession.displayName}]. You can ADD, EDIT, and DELETE works for this Panchayat Samiti ONLY. All Gram Panchayats under ${currentUserSession.block} Block are visible in the Report section.`;
+        if (notice) notice.innerText = `Reporting Scope: ${currentUserSession.block} Panchayat Samiti and all Gram Panchayats under ${currentUserSession.block} Block.`;
+        lockIcon.innerHTML = '<i class="fa-solid fa-lock text-rose-500"></i>';
+        if (tag) {
+          tag.className = 'text-xs font-semibold px-2.5 py-1 bg-rose-100 text-rose-700 rounded-md';
+          tag.innerText = 'Locked for Non-Admins (Read-Only)';
+        }
+      } else if (currentUserSession.role === 'GP') {
+        desc.innerText = `Logged in as [${currentUserSession.displayName}]. You can ADD, EDIT, and DELETE works for your Gram Panchayat ONLY. Total Receive is locked (read-only).`;
+        if (notice) notice.innerText = `Reporting Scope: Strictly restricted to ${currentUserSession.displayName}.`;
+        lockIcon.innerHTML = '<i class="fa-solid fa-lock text-rose-500"></i>';
+        if (tag) {
+          tag.className = 'text-xs font-semibold px-2.5 py-1 bg-rose-100 text-rose-700 rounded-md';
+          tag.innerText = 'Locked for Non-Admins (Read-Only)';
+        }
+      }
+    }
+
+    function refreshAll() {
+      renderDashboardStats();
+      renderWorksTable();
+      renderDirectoryTable();
+      renderAllocationTable();
+      renderCharts();
+    }
+
+    // Flexible Case-Insensitive Authorization Validator
+    function canModifyWork(work) {
+      if (!currentUserSession || !work) return false;
+      if (currentUserSession.role === 'ADMIN') return true;
+      
+      const workBlockKey = cleanAuthKey(work.block);
+      const userBlockKey = cleanAuthKey(currentUserSession.block);
+
+      if (workBlockKey !== userBlockKey) return false;
+
+      if (currentUserSession.role === 'GP') {
+        return cleanAuthKey(work.entity) === cleanAuthKey(currentUserSession.entity);
+      }
+      if (currentUserSession.role === 'PS') {
+        const expectedPSKey = cleanAuthKey(`${currentUserSession.block} PS`);
+        return cleanAuthKey(work.entity) === expectedPSKey || cleanAuthKey(work.entity).includes('PS');
+      }
+      return false;
+    }
+
+    function isPhysCompleted(work) {
+      return work.progress === 'Completed';
+    }
+
+    function isFinCompleted(work) {
+      return work.billStage === 'Final Bill';
+    }
+
+    function isOverallCompleted(work) {
+      return isPhysCompleted(work) && isFinCompleted(work);
+    }
+
+    function isTiedSector(sector) {
+      return sector && sector.toLowerCase().includes('tied');
+    }
+
+    function getFilteredEntities() {
+      if (!currentUserSession || currentUserSession.role === 'ADMIN') return appEntities;
+      if (currentUserSession.role === 'PS') {
+        return appEntities.filter(e => cleanAuthKey(e.block) === cleanAuthKey(currentUserSession.block));
+      }
+      if (currentUserSession.role === 'GP') {
+        return appEntities.filter(e => cleanAuthKey(e.block) === cleanAuthKey(currentUserSession.block) && cleanAuthKey(e.name) === cleanAuthKey(currentUserSession.entity));
+      }
+      return appEntities;
+    }
+
+    function getFilteredWorks() {
+      if (!currentUserSession || currentUserSession.role === 'ADMIN') return appWorks;
+      if (currentUserSession.role === 'PS') {
+        return appWorks.filter(w => cleanAuthKey(w.block) === cleanAuthKey(currentUserSession.block));
+      }
+      if (currentUserSession.role === 'GP') {
+        return appWorks.filter(w => cleanAuthKey(w.block) === cleanAuthKey(currentUserSession.block) && cleanAuthKey(w.entity) === cleanAuthKey(currentUserSession.entity));
+      }
+      return appWorks;
+    }
+
+    function renderDashboardStats() {
+      try {
+        const entities = getFilteredEntities();
+        const works = getFilteredWorks();
+
+        const totalWorksCount = works.length;
+        const physDoneCount = works.filter(isPhysCompleted).length;
+        const finDoneCount = works.filter(isFinCompleted).length;
+        const overallDoneCount = works.filter(isOverallCompleted).length;
+
+        const physPct = totalWorksCount > 0 ? ((physDoneCount / totalWorksCount) * 100).toFixed(0) : 0;
+        const finPct = totalWorksCount > 0 ? ((finDoneCount / totalWorksCount) * 100).toFixed(0) : 0;
+        const overallPct = totalWorksCount > 0 ? ((overallDoneCount / totalWorksCount) * 100).toFixed(0) : 0;
+
+        document.getElementById('statTotalWorks').innerText = totalWorksCount;
+        document.getElementById('statPhysCompleted').innerText = physDoneCount;
+        document.getElementById('statPhysPercent').innerText = `${physPct}% of Schemes (100% Progress)`;
+        document.getElementById('statFinCompleted').innerText = finDoneCount;
+        document.getElementById('statFinPercent').innerText = `${finPct}% of Schemes (Final Bill Paid)`;
+        document.getElementById('statOverallCompleted').innerText = overallDoneCount;
+        document.getElementById('statOverallPercent').innerText = `${overallPct}% (Phys 100% + Final Bill)`;
+
+        const totalTiedRec = entities.reduce((acc, curr) => acc + (Number(curr.tiedReceive) || 0), 0);
+        const totalUntiedRec = entities.reduce((acc, curr) => acc + (Number(curr.untiedReceive) || 0), 0);
+        const totalRec = totalTiedRec + totalUntiedRec;
+
+        const tiedExp = works.filter(w => isTiedSector(w.sector)).reduce((acc, curr) => acc + (Number(curr.exp) || 0), 0);
+        const untiedExp = works.filter(w => !isTiedSector(w.sector)).reduce((acc, curr) => acc + (Number(curr.exp) || 0), 0);
+        const totalExp = tiedExp + untiedExp;
+
+        const tiedUnspent = totalTiedRec - tiedExp;
+        const untiedUnspent = totalUntiedRec - untiedExp;
+        const totalUnspent = totalRec - totalExp;
+
+        const tiedUtil = totalTiedRec > 0 ? ((tiedExp / totalTiedRec) * 100).toFixed(1) : 0;
+        const untiedUtil = totalUntiedRec > 0 ? ((untiedExp / totalUntiedRec) * 100).toFixed(1) : 0;
+        const totalUtil = totalRec > 0 ? ((totalExp / totalRec) * 100).toFixed(1) : 0;
+
+        document.getElementById('statTiedReceive').innerText = '₹ ' + totalTiedRec.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        document.getElementById('statUntiedReceive').innerText = '₹ ' + totalUntiedRec.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        document.getElementById('statTotalReceive').innerText = '₹ ' + totalRec.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+        document.getElementById('statTiedExp').innerText = '₹ ' + tiedExp.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        document.getElementById('statTiedExpPercent').innerText = `${tiedUtil}% Utilized`;
+        document.getElementById('statTiedUnspent').innerText = `Tied Unspent: ₹ ${tiedUnspent.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+        document.getElementById('statUntiedExp').innerText = '₹ ' + untiedExp.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        document.getElementById('statUntiedExpPercent').innerText = `${untiedUtil}% Utilized`;
+        document.getElementById('statUntiedUnspent').innerText = `Untied Unspent: ₹ ${untiedUnspent.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+
+        document.getElementById('statTotalExp').innerText = '₹ ' + totalExp.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+        document.getElementById('statTotalExpPercent').innerText = `${totalUtil}% Utilized`;
+        document.getElementById('statTotalUnspent').innerText = `Total Unspent: ₹ ${totalUnspent.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+      } catch (err) {
+        console.warn('Dashboard error:', err);
+      }
+    }
+
+    function renderCharts() {
+      try {
+        const visibleEntities = getFilteredEntities();
+        const blocks = [...new Set(visibleEntities.map(e => e.block))].sort();
+        const works = getFilteredWorks();
+        
+        const blockPhysDone = blocks.map(b => works.filter(w => cleanAuthKey(w.block) === cleanAuthKey(b) && isPhysCompleted(w)).length);
+        const blockFinDone = blocks.map(b => works.filter(w => cleanAuthKey(w.block) === cleanAuthKey(b) && isFinCompleted(w)).length);
+        const blockOverallDone = blocks.map(b => works.filter(w => cleanAuthKey(w.block) === cleanAuthKey(b) && isOverallCompleted(w)).length);
+
+        const compEl = document.getElementById('completionComparisonChart');
+        if (compEl) {
+          if (completionChartInstance) completionChartInstance.destroy();
+          const ctxComp = compEl.getContext('2d');
+          completionChartInstance = new Chart(ctxComp, {
+            type: 'bar',
+            data: {
+              labels: blocks,
+              datasets: [
+                { label: 'Physically Done (100%)', data: blockPhysDone, backgroundColor: '#3b82f6' },
+                { label: 'Financially Done (Final Bill)', data: blockFinDone, backgroundColor: '#0d9488' },
+                { label: 'Overall Completed (Both)', data: blockOverallDone, backgroundColor: '#10b981' }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+          });
+        }
+
+        const finEl = document.getElementById('blockFinancialChart');
+        if (finEl) {
+          const blockTiedRec = blocks.map(b => visibleEntities.filter(e => cleanAuthKey(e.block) === cleanAuthKey(b)).reduce((acc, c) => acc + (Number(c.tiedReceive) || 0), 0) / 100000);
+          const blockUntiedRec = blocks.map(b => visibleEntities.filter(e => cleanAuthKey(e.block) === cleanAuthKey(b)).reduce((acc, c) => acc + (Number(c.untiedReceive) || 0), 0) / 100000);
+          const blockExp = blocks.map(b => works.filter(w => cleanAuthKey(w.block) === cleanAuthKey(b)).reduce((acc, c) => acc + (Number(c.exp) || 0), 0) / 100000);
+
+          if (finChartInstance) finChartInstance.destroy();
+          const ctxFin = finEl.getContext('2d');
+          finChartInstance = new Chart(ctxFin, {
+            type: 'bar',
+            data: {
+              labels: blocks,
+              datasets: [
+                { label: 'Tied Rec (₹ L)', data: blockTiedRec, backgroundColor: '#06b6d4' },
+                { label: 'Untied Rec (₹ L)', data: blockUntiedRec, backgroundColor: '#6366f1' },
+                { label: 'Total Exp (₹ L)', data: blockExp, backgroundColor: '#10b981' }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true } }
+            }
+          });
+        }
+      } catch (err) {
+        console.warn('Charts render warning:', err);
+      }
+    }
+
+    function handleFormConditionalVisibility() {
+      const tenderStatus = document.getElementById('workTenderStatusInput').value;
+      const tenderAmtInput = document.getElementById('workTenderAmountInput');
+      const tenderDateInput = document.getElementById('workTenderDateInput');
+
+      const woIssuedInput = document.getElementById('workOrderIssuedInput');
+      const woValInput = document.getElementById('workOrderValueInput');
+      const woDateInput = document.getElementById('workOrderDateInput');
+
+      const progressInput = document.getElementById('workProgressInput');
+      const physCompDateInput = document.getElementById('workPhysCompDateInput');
+
+      const expInput = document.getElementById('workExpInput');
+      const billStageInput = document.getElementById('workBillStageInput');
+      const raBillDateInput = document.getElementById('workRABillDateInput');
+      const finalBillDateInput = document.getElementById('workFinalBillDateInput');
+
+      if (tenderStatus === 'Under Planning') {
+        tenderAmtInput.value = '0';
+        tenderAmtInput.disabled = true;
+        tenderDateInput.value = '';
+        tenderDateInput.disabled = true;
+
+        woIssuedInput.value = 'No';
+        woIssuedInput.disabled = true;
+        woValInput.value = '0';
+        woValInput.disabled = true;
+        woDateInput.value = '';
+        woDateInput.disabled = true;
+
+        progressInput.value = '<25%';
+        progressInput.disabled = true;
+        physCompDateInput.value = '';
+        physCompDateInput.disabled = true;
+
+        expInput.value = '0';
+        expInput.disabled = true;
+        billStageInput.disabled = true;
+        raBillDateInput.value = '';
+        raBillDateInput.disabled = true;
+        finalBillDateInput.value = '';
+        finalBillDateInput.disabled = true;
+      } 
+      else if (tenderStatus === 'Under Tender') {
+        tenderAmtInput.disabled = false;
+        tenderDateInput.disabled = false;
+
+        woIssuedInput.value = 'No';
+        woIssuedInput.disabled = true;
+        woValInput.value = '0';
+        woValInput.disabled = true;
+        woDateInput.value = '';
+        woDateInput.disabled = true;
+
+        progressInput.value = '<25%';
+        progressInput.disabled = true;
+        physCompDateInput.value = '';
+        physCompDateInput.disabled = true;
+
+        expInput.value = '0';
+        expInput.disabled = true;
+        billStageInput.disabled = true;
+        raBillDateInput.value = '';
+        raBillDateInput.disabled = true;
+        finalBillDateInput.value = '';
+        finalBillDateInput.disabled = true;
+      } 
+      else if (tenderStatus === 'Tender Completed') {
+        tenderAmtInput.disabled = false;
+        tenderDateInput.disabled = false;
+        woIssuedInput.disabled = false;
+
+        if (woIssuedInput.value === 'Yes') {
+          woValInput.disabled = false;
+          woDateInput.disabled = false;
+          progressInput.disabled = false;
+
+          if (progressInput.value === 'Completed') {
+            physCompDateInput.disabled = false;
+          } else {
+            physCompDateInput.value = '';
+            physCompDateInput.disabled = true;
+          }
+
+          expInput.disabled = false;
+          billStageInput.disabled = false;
+
+          if (billStageInput.value === 'Final Bill') {
+            finalBillDateInput.disabled = false;
+            raBillDateInput.value = '';
+            raBillDateInput.disabled = true;
+          } else {
+            raBillDateInput.disabled = false;
+            finalBillDateInput.value = '';
+            finalBillDateInput.disabled = true;
+          }
+        } else {
+          woValInput.value = '0';
+          woValInput.disabled = true;
+          woDateInput.value = '';
+          woDateInput.disabled = true;
+
+          progressInput.value = '<25%';
+          progressInput.disabled = true;
+          physCompDateInput.value = '';
+          physCompDateInput.disabled = true;
+
+          expInput.value = '0';
+          expInput.disabled = true;
+          billStageInput.disabled = true;
+          raBillDateInput.value = '';
+          raBillDateInput.disabled = true;
+          finalBillDateInput.value = '';
+          finalBillDateInput.disabled = true;
+        }
+      }
+    }
+
+    function clearDateFilters() {
+      document.getElementById('filterDateType').value = 'ALL';
+      document.getElementById('filterDateFrom').value = '';
+      document.getElementById('filterDateTo').value = '';
+      renderWorksTable();
+    }
+
+    function renderWorksTable() {
+      const tbody = document.getElementById('worksTableBody');
+      if (!tbody) return;
+
+      const search = (document.getElementById('schemeSearch') ? document.getElementById('schemeSearch').value : '').toLowerCase();
+      const fBlock = document.getElementById('filterBlock') ? document.getElementById('filterBlock').value : 'ALL';
+      const fEntity = document.getElementById('filterEntity') ? document.getElementById('filterEntity').value : 'ALL';
+      const fSector = document.getElementById('filterSector') ? document.getElementById('filterSector').value : 'ALL';
+      const fFY = document.getElementById('filterFY') ? document.getElementById('filterFY').value : 'ALL';
+      const fComp = document.getElementById('filterCompletion') ? document.getElementById('filterCompletion').value : 'ALL';
+
+      const fDateType = document.getElementById('filterDateType') ? document.getElementById('filterDateType').value : 'ALL';
+      const fDateFrom = document.getElementById('filterDateFrom') ? document.getElementById('filterDateFrom').value : '';
+      const fDateTo = document.getElementById('filterDateTo') ? document.getElementById('filterDateTo').value : '';
+
+      let list = appWorks.filter(w => {
+        if (currentUserSession.role === 'GP') {
+          if (cleanAuthKey(w.block) !== cleanAuthKey(currentUserSession.block) || cleanAuthKey(w.entity) !== cleanAuthKey(currentUserSession.entity)) return false;
+        }
+        if (currentUserSession.role === 'PS') {
+          if (cleanAuthKey(w.block) !== cleanAuthKey(currentUserSession.block)) return false;
+        }
+
+        if (fBlock !== 'ALL' && cleanAuthKey(w.block) !== cleanAuthKey(fBlock)) return false;
+        if (fEntity !== 'ALL' && cleanAuthKey(w.entity) !== cleanAuthKey(fEntity)) return false;
+        if (fSector !== 'ALL' && w.sector !== fSector) return false;
+        if (fFY !== 'ALL' && w.fy !== fFY) return false;
+
+        if (fComp === 'PHYS_COMPLETED' && !isPhysCompleted(w)) return false;
+        if (fComp === 'FIN_COMPLETED' && !isFinCompleted(w)) return false;
+        if (fComp === 'OVERALL_COMPLETED' && !isOverallCompleted(w)) return false;
+
+        if (fDateType !== 'ALL' || fDateFrom || fDateTo) {
+          let targetDates = [];
+          if (fDateType === 'tenderDate') targetDates = [w.tenderDate];
+          else if (fDateType === 'woDate') targetDates = [w.woDate];
+          else if (fDateType === 'physCompDate') targetDates = [w.physCompDate];
+          else if (fDateType === 'billDate') targetDates = [w.raBillDate, w.finalBillDate];
+          else targetDates = [w.tenderDate, w.woDate, w.physCompDate, w.raBillDate, w.finalBillDate];
+
+          const hasValidDateInRange = targetDates.some(d => {
+            if (!d) return false;
+            if (fDateFrom && d < fDateFrom) return false;
+            if (fDateTo && d > fDateTo) return false;
+            return true;
+          });
+
+          if (!hasValidDateInRange) return false;
+        }
+
+        return w.activityId.toLowerCase().includes(search) || 
+               w.name.toLowerCase().includes(search) || 
+               w.entity.toLowerCase().includes(search) ||
+               w.block.toLowerCase().includes(search);
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-slate-400 font-medium">No works found matching current selection.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((w, idx) => {
+        const isPermitted = canModifyWork(w);
+        const physDone = isPhysCompleted(w);
+        const finDone = isFinCompleted(w);
+        const overallDone = isOverallCompleted(w);
+
+        let badgeClass = 'badge-progress';
+        if (physDone) badgeClass = 'badge-completed';
+        else if (w.progress === 'Under Planning') badgeClass = 'badge-planning';
+        else if (w.progress === 'Under Tender') badgeClass = 'badge-tender';
+        else if (w.progress.includes('75')) badgeClass = 'badge-tender';
+
+        const isTied = isTiedSector(w.sector);
+
+        return `
+          <tr class="hover:bg-slate-50 transition border-b">
+            <td class="p-3 font-semibold text-slate-400">${idx + 1}</td>
+            <td class="p-3">
+              <div class="font-bold text-slate-800">${w.activityId}</div>
+              <div class="text-[11px] text-slate-500 line-clamp-2 max-w-xs">${w.name}</div>
+            </td>
+            <td class="p-3">
+              <span class="font-medium text-slate-700">${w.entity}</span>
+              <span class="block text-[10px] text-slate-400">${w.block}</span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${isTied ? 'bg-cyan-50 text-cyan-700 border border-cyan-200' : 'bg-indigo-50 text-indigo-700 border border-indigo-200'}">
+                ${isTied ? 'Tied' : 'Untied'}
+              </span>
+              <span class="block text-[10px] font-mono text-slate-500 mt-0.5">${w.fy || '2024-25'}</span>
+            </td>
+            <td class="p-3 font-medium">₹ ${(Number(w.est) || 0).toLocaleString('en-IN')}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-medium ${w.tenderStatus === 'Tender Completed' ? 'bg-indigo-50 text-indigo-700 font-semibold' : (w.tenderStatus === 'Under Tender' ? 'bg-purple-50 text-purple-700' : 'bg-slate-100 text-slate-500')}">
+                ${w.tenderStatus || 'Under Planning'}
+              </span>
+              ${w.tenderAmount > 0 ? `<div class="text-[10px] text-slate-500 font-medium mt-0.5">Amt: ₹ ${Number(w.tenderAmount).toLocaleString('en-IN')}</div>` : ''}
+              ${w.tenderDate ? `<div class="text-[10px] text-slate-400"><i class="fa-solid fa-calendar text-[9px]"></i> ${w.tenderDate}</div>` : ''}
+            </td>
+            <td class="p-3 font-medium">
+              ${w.woIssued === 'Yes' ? `
+                <div class="text-slate-800 font-semibold">₹ ${(Number(w.woValue) || 0).toLocaleString('en-IN')}</div>
+                ${w.woDate ? `<div class="text-[10px] text-slate-400 font-normal"><i class="fa-solid fa-calendar text-[9px]"></i> ${w.woDate}</div>` : ''}
+              ` : '<span class="text-slate-400">No WO</span>'}
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${w.progress}</span>
+              ${w.physCompDate ? `<div class="text-[10px] text-emerald-600 font-medium mt-0.5"><i class="fa-solid fa-flag-checkered"></i> ${w.physCompDate}</div>` : ''}
+            </td>
+            <td class="p-3">
+              <div class="font-semibold text-emerald-700">₹ ${(Number(w.exp) || 0).toLocaleString('en-IN')}</div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${finDone ? 'bg-teal-100 text-teal-800 font-bold' : 'text-slate-500 bg-slate-100'}">${w.billStage || '1st RA Bill'}</span>
+              ${w.finalBillDate ? `<div class="text-[10px] text-teal-700 font-medium mt-0.5">Paid: ${w.finalBillDate}</div>` : (w.raBillDate ? `<div class="text-[10px] text-slate-400 mt-0.5">Date: ${w.raBillDate}</div>` : '')}
+            </td>
+            <td class="p-3 text-center">
+              ${overallDone ? `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                  <i class="fa-solid fa-circle-check"></i> Overall Done
+                </span>
+              ` : (physDone ? `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">
+                  <i class="fa-solid fa-person-digging"></i> Phys Complete
+                </span>
+              ` : (finDone ? `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100 text-teal-800">
+                  <i class="fa-solid fa-file-invoice-dollar"></i> Fin Complete
+                </span>
+              ` : `
+                <span class="text-slate-400 text-[10px]">In Progress</span>
+              `))}
+            </td>
+            <td class="p-3 text-center">
+              ${isPermitted ? `
+                <div class="flex items-center justify-center gap-2">
+                  <button type="button" onclick="editWork('${w.id}')" title="Modify Work" class="p-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+                  <button type="button" onclick="deleteWork('${w.id}')" title="Delete Work" class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              ` : `
+                <span class="text-slate-300 text-xs" title="Action restricted to owning unit or District Admin"><i class="fa-solid fa-lock"></i></span>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Modal Opening & Safe Data Binding
+    function openWorkModal(editId = null) {
+      document.getElementById('workModal').classList.remove('hidden');
+      const blkSel = document.getElementById('workBlockInput');
+      const entSel = document.getElementById('workEntityInput');
+      const blocks = [...new Set(appEntities.map(e => e.block))].sort();
+
+      blkSel.innerHTML = blocks.map(b => `<option value="${b}">${b}</option>`).join('');
+
+      if (editId) {
+        const item = appWorks.find(w => w.id === editId);
+        if (!item) return;
+
+        if (!canModifyWork(item)) {
+          alert('Permission Denied: You cannot modify this work.');
+          closeWorkModal();
+          return;
+        }
+
+        document.getElementById('workModalTitle').innerHTML = '<i class="fa-solid fa-pen text-indigo-600"></i> Modify Scheme / Work';
+        document.getElementById('workIdInput').value = item.id;
+        document.getElementById('workBlockHidden').value = item.block;
+        document.getElementById('workEntityHidden').value = item.entity;
+
+        blkSel.value = item.block;
+        blkSel.disabled = (currentUserSession.role !== 'ADMIN');
+
+        populateModalEntities(item.entity);
+        entSel.value = item.entity;
+        entSel.disabled = (currentUserSession.role !== 'ADMIN');
+
+        document.getElementById('workFYInput').value = item.fy || '2024-25';
+        document.getElementById('workActivityIdInput').value = item.activityId;
+        document.getElementById('workSectorInput').value = item.sector;
+        document.getElementById('workNameInput').value = item.name;
+        document.getElementById('workEstInput').value = item.est;
+        document.getElementById('workTenderStatusInput').value = item.tenderStatus || 'Under Planning';
+        document.getElementById('workTenderAmountInput').value = item.tenderAmount || 0;
+        document.getElementById('workTenderDateInput').value = item.tenderDate || '';
+        document.getElementById('workOrderIssuedInput').value = item.woIssued || 'No';
+        document.getElementById('workOrderValueInput').value = item.woValue || 0;
+        document.getElementById('workOrderDateInput').value = item.woDate || '';
+        document.getElementById('workProgressInput').value = item.progress;
+        document.getElementById('workPhysCompDateInput').value = item.physCompDate || '';
+        document.getElementById('workExpInput').value = item.exp || 0;
+        document.getElementById('workBillStageInput').value = item.billStage || '1st RA Bill';
+        document.getElementById('workRABillDateInput').value = item.raBillDate || '';
+        document.getElementById('workFinalBillDateInput').value = item.finalBillDate || '';
+      } else {
+        document.getElementById('workModalTitle').innerHTML = '<i class="fa-solid fa-folder-plus text-indigo-600"></i> Add New 15th FC Scheme';
+        document.getElementById('workForm').reset();
+        document.getElementById('workIdInput').value = '';
+        document.getElementById('workFYInput').value = '2024-25';
+        document.getElementById('workTenderStatusInput').value = 'Under Planning';
+        document.getElementById('workTenderDateInput').value = '';
+        document.getElementById('workOrderIssuedInput').value = 'No';
+        document.getElementById('workOrderDateInput').value = '';
+        document.getElementById('workPhysCompDateInput').value = '';
+        document.getElementById('workBillStageInput').value = '1st RA Bill';
+        document.getElementById('workRABillDateInput').value = '';
+        document.getElementById('workFinalBillDateInput').value = '';
+
+        if (currentUserSession.role === 'GP') {
+          document.getElementById('workBlockHidden').value = currentUserSession.block;
+          document.getElementById('workEntityHidden').value = currentUserSession.entity;
+          blkSel.value = currentUserSession.block;
+          blkSel.disabled = true;
+          populateModalEntities(currentUserSession.entity);
+          entSel.value = currentUserSession.entity;
+          entSel.disabled = true;
+        } else if (currentUserSession.role === 'PS') {
+          const targetPS = `${currentUserSession.block} PS`;
+          document.getElementById('workBlockHidden').value = currentUserSession.block;
+          document.getElementById('workEntityHidden').value = targetPS;
+          blkSel.value = currentUserSession.block;
+          blkSel.disabled = true;
+          populateModalEntities(targetPS);
+          entSel.value = targetPS;
+          entSel.disabled = true;
+        } else {
+          document.getElementById('workBlockHidden').value = '';
+          document.getElementById('workEntityHidden').value = '';
+          blkSel.disabled = false;
+          entSel.disabled = false;
+          populateModalEntities();
+        }
+      }
+
+      handleFormConditionalVisibility();
+    }
+
+    function closeWorkModal() {
+      document.getElementById('workModal').classList.add('hidden');
+    }
+
+    function populateModalEntities(targetSelectedEntity = null) {
+      const blk = document.getElementById('workBlockInput').value;
+      const entSel = document.getElementById('workEntityInput');
+      let matching = appEntities.filter(e => cleanAuthKey(e.block) === cleanAuthKey(blk));
+
+      if (currentUserSession.role === 'GP') {
+        matching = matching.filter(e => cleanAuthKey(e.name) === cleanAuthKey(currentUserSession.entity));
+      } else if (currentUserSession.role === 'PS') {
+        matching = matching.filter(e => e.type === 'PS');
+      }
+
+      entSel.innerHTML = matching.map(e => `<option value="${e.name}">${e.name} (${e.type})</option>`).join('');
+
+      if (targetSelectedEntity) {
+        entSel.value = targetSelectedEntity;
+      }
+    }
+
+    // Fixed Robust Save Handler
+    function saveWork(e) {
+      e.preventDefault();
+      const id = document.getElementById('workIdInput').value || ('W-' + Date.now());
+      
+      let block = document.getElementById('workBlockHidden').value || document.getElementById('workBlockInput').value;
+      let entity = document.getElementById('workEntityHidden').value || document.getElementById('workEntityInput').value;
+
+      if (currentUserSession.role === 'GP') {
+        block = currentUserSession.block;
+        entity = currentUserSession.entity;
+      } else if (currentUserSession.role === 'PS') {
+        block = currentUserSession.block;
+        entity = `${currentUserSession.block} PS`;
+      }
+
+      const tenderStatus = document.getElementById('workTenderStatusInput').value;
+      const woIssued = document.getElementById('workOrderIssuedInput').value;
+
+      let calculatedProgress = document.getElementById('workProgressInput').value;
+      let finalTenderAmt = 0;
+      let finalTenderDate = '';
+      let finalWoValue = 0;
+      let finalWoDate = '';
+      let finalPhysCompDate = '';
+      let finalExp = 0;
+      let finalBillStage = document.getElementById('workBillStageInput').value;
+      let finalRABillDate = '';
+      let finalFinalBillDate = '';
+
+      if (tenderStatus === 'Under Planning') {
+        calculatedProgress = 'Under Planning';
+      } else if (tenderStatus === 'Under Tender') {
+        calculatedProgress = 'Under Tender';
+        finalTenderAmt = Number(document.getElementById('workTenderAmountInput').value) || 0;
+        finalTenderDate = document.getElementById('workTenderDateInput').value;
+      } else if (tenderStatus === 'Tender Completed') {
+        finalTenderAmt = Number(document.getElementById('workTenderAmountInput').value) || 0;
+        finalTenderDate = document.getElementById('workTenderDateInput').value;
+        if (woIssued === 'Yes') {
+          finalWoValue = Number(document.getElementById('workOrderValueInput').value) || 0;
+          finalWoDate = document.getElementById('workOrderDateInput').value;
+          calculatedProgress = document.getElementById('workProgressInput').value;
+          if (calculatedProgress === 'Completed') {
+            finalPhysCompDate = document.getElementById('workPhysCompDateInput').value;
+          }
+          finalExp = Number(document.getElementById('workExpInput').value) || 0;
+          if (finalBillStage === 'Final Bill') {
+            finalFinalBillDate = document.getElementById('workFinalBillDateInput').value;
+          } else {
+            finalRABillDate = document.getElementById('workRABillDateInput').value;
+          }
+        } else {
+          calculatedProgress = '<25%';
+        }
+      }
+
+      const newWork = {
+        id: id,
+        block: block,
+        entity: entity,
+        fy: document.getElementById('workFYInput').value,
+        activityId: document.getElementById('workActivityIdInput').value.trim(),
+        sector: document.getElementById('workSectorInput').value,
+        name: document.getElementById('workNameInput').value.trim(),
+        est: Number(document.getElementById('workEstInput').value) || 0,
+        tenderStatus: tenderStatus,
+        tenderAmount: finalTenderAmt,
+        tenderDate: finalTenderDate,
+        woIssued: woIssued,
+        woValue: finalWoValue,
+        woDate: finalWoDate,
+        progress: calculatedProgress,
+        physCompDate: finalPhysCompDate,
+        exp: finalExp,
+        billStage: finalBillStage,
+        raBillDate: finalRABillDate,
+        finalBillDate: finalFinalBillDate
+      };
+
+      if (!canModifyWork(newWork)) {
+        alert('Permission Denied: You cannot create or modify works outside your designated authority.');
+        return;
+      }
+
+      const existingIndex = appWorks.findIndex(w => w.id === id);
+      if (existingIndex >= 0) {
+        appWorks[existingIndex] = newWork;
+      } else {
+        appWorks.unshift(newWork);
+      }
+
+      saveState();
+      closeWorkModal();
+      refreshAll();
+    }
+
+    function editWork(id) {
+      openWorkModal(id);
+    }
+
+    function deleteWork(id) {
+      const item = appWorks.find(w => w.id === id);
+      if (!item) return;
+
+      if (!canModifyWork(item)) {
+        alert('Permission Denied: You cannot delete this work.');
+        return;
+      }
+
+      if (confirm(`Are you sure you want to delete scheme "${item.activityId} - ${item.name}"?`)) {
+        appWorks = appWorks.filter(w => w.id !== id);
+        saveState();
+        refreshAll();
+      }
+    }
+
+    // 7. Report Table
+    function getFilteredReportEntities() {
+      const search = (document.getElementById('reportSearch') ? document.getElementById('reportSearch').value : '').toLowerCase().trim();
+      const fBlock = document.getElementById('reportFilterBlock') ? document.getElementById('reportFilterBlock').value : 'ALL';
+      const fTier = document.getElementById('reportFilterTier') ? document.getElementById('reportFilterTier').value : 'ALL';
+
+      return appEntities.filter(ent => {
+        if (currentUserSession.role === 'GP') {
+          if (cleanAuthKey(ent.block) !== cleanAuthKey(currentUserSession.block) || cleanAuthKey(ent.name) !== cleanAuthKey(currentUserSession.entity)) return false;
+        }
+        if (currentUserSession.role === 'PS') {
+          if (cleanAuthKey(ent.block) !== cleanAuthKey(currentUserSession.block)) return false;
+        }
+
+        if (fBlock !== 'ALL' && cleanAuthKey(ent.block) !== cleanAuthKey(fBlock)) return false;
+        if (fTier !== 'ALL' && ent.type !== fTier) return false;
+
+        if (search) {
+          const matchName = ent.name.toLowerCase().includes(search);
+          const matchBlock = ent.block.toLowerCase().includes(search);
+          if (!matchName && !matchBlock) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function resetReportFilters() {
+      if (document.getElementById('reportSearch')) document.getElementById('reportSearch').value = '';
+      if (document.getElementById('reportFilterBlock')) {
+        document.getElementById('reportFilterBlock').value = currentUserSession.role === 'ADMIN' ? 'ALL' : currentUserSession.block;
+      }
+      if (document.getElementById('reportFilterTier')) document.getElementById('reportFilterTier').value = 'ALL';
+      renderDirectoryTable();
+    }
+
+    function renderDirectoryTable() {
+      const tbody = document.getElementById('directoryTableBody');
+      if (!tbody) return;
+
+      const timeStampStr = getFormattedTimestamp();
+
+      const tsEl = document.getElementById('ledgerReportTimestamp');
+      if (tsEl) tsEl.innerText = timeStampStr;
+      const printTs = document.getElementById('printOnlyTimestamp');
+      if (printTs) printTs.innerText = `Report Date & Time: ${timeStampStr}`;
+
+      const entities = getFilteredReportEntities();
+
+      if (entities.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="18" class="text-center py-8 text-slate-400 font-medium">No GP / PS records found matching the report filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = entities.map((ent, idx) => {
+        const entWorks = appWorks.filter(w => cleanAuthKey(w.block) === cleanAuthKey(ent.block) && cleanAuthKey(w.entity) === cleanAuthKey(ent.name));
+        
+        const tiedRec = Number(ent.tiedReceive) || 0;
+        const untiedRec = Number(ent.untiedReceive) || 0;
+        const totalRec = tiedRec + untiedRec;
+
+        const totalExp = entWorks.reduce((acc, c) => acc + (Number(c.exp) || 0), 0);
+        const totalUnspent = totalRec - totalExp;
+        const expPercent = totalRec > 0 ? ((totalExp / totalRec) * 100).toFixed(0) : 0;
+
+        const countUnderPlan = entWorks.filter(w => w.progress === 'Under Planning' || w.tenderStatus === 'Under Planning').length;
+        const countUnderTender = entWorks.filter(w => w.progress === 'Under Tender' || w.tenderStatus === 'Under Tender').length;
+        const countTenderDone = entWorks.filter(w => w.tenderStatus === 'Tender Completed').length;
+        const countWODone = entWorks.filter(w => w.woIssued === 'Yes').length;
+
+        const countUnder50 = entWorks.filter(w => w.woIssued === 'Yes' && (w.progress === '<25%' || w.progress === '25-<50%')).length;
+        const count50to99 = entWorks.filter(w => w.woIssued === 'Yes' && (w.progress === '50-<75%' || w.progress === '75-100%')).length;
+        const countPhys100 = entWorks.filter(isPhysCompleted).length;
+
+        const count1stRA = entWorks.filter(w => w.billStage === '1st RA Bill' && w.exp > 0).length;
+        const count2ndRA = entWorks.filter(w => w.billStage === '2nd RA Bill').length;
+        const count3rdRA = entWorks.filter(w => w.billStage === '3rd RA Bill').length;
+        const countFinalBill = entWorks.filter(isFinCompleted).length;
+        const countOverallDone = entWorks.filter(isOverallCompleted).length;
+
+        return `
+          <tr class="hover:bg-slate-50 transition border-b text-[11px]">
+            <td class="p-2 text-slate-400 font-semibold">${idx + 1}</td>
+            <td class="p-2 font-semibold text-slate-700">${ent.block}</td>
+            <td class="p-2 font-bold text-slate-900 flex items-center gap-1">
+              ${ent.name}
+              <span class="text-[9px] px-1.5 py-0.2 rounded ${ent.type === 'GP' ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}">${ent.type}</span>
+            </td>
+
+            <td class="p-2 font-semibold text-cyan-800 bg-cyan-50/20 border-l">₹ ${tiedRec.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+            <td class="p-2 font-semibold text-indigo-800 bg-indigo-50/20">₹ ${untiedRec.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+            <td class="p-2 font-black text-slate-900 bg-slate-100">₹ ${totalRec.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+
+            <td class="p-2 font-black text-emerald-800 bg-emerald-50/30 border-l">₹ ${totalExp.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+            <td class="p-2 font-medium ${totalUnspent < 0 ? 'text-rose-600 font-bold' : 'text-slate-600'}">₹ ${totalUnspent.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+            <td class="p-2 font-bold ${expPercent > 100 ? 'text-rose-600' : 'text-indigo-600'}">${expPercent}%</td>
+
+            <td class="p-2 text-center border-l bg-blue-50/20 font-medium text-slate-700">${countUnderPlan}</td>
+            <td class="p-2 text-center bg-blue-50/20 font-medium text-purple-700">${countUnderTender}</td>
+            <td class="p-2 text-center bg-blue-50/20 font-bold text-indigo-700">${countTenderDone}</td>
+            <td class="p-2 text-center bg-blue-50/20 font-bold text-emerald-700">${countWODone}</td>
+            <td class="p-2 text-center bg-blue-50/20 font-medium text-amber-700">${countUnder50}</td>
+            <td class="p-2 text-center bg-blue-50/20 font-medium text-indigo-700">${count50to99}</td>
+            <td class="p-2 text-center bg-blue-100 font-black text-blue-900">${countPhys100}</td>
+
+            <td class="p-2 text-center border-l bg-teal-50/20 font-medium">${count1stRA}</td>
+            <td class="p-2 text-center bg-teal-50/20 font-medium">${count2ndRA}</td>
+            <td class="p-2 text-center bg-teal-50/20 font-medium">${count3rdRA}</td>
+            <td class="p-2 text-center bg-teal-100 font-black text-teal-900">${countFinalBill}</td>
+            <td class="p-2 text-center bg-emerald-100 font-black text-emerald-950">${countOverallDone}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportLedgerSpreadsheet() {
+      const timeStampStr = getFormattedTimestamp();
+      const entities = getFilteredReportEntities();
+
+      let csv = `GOVERNMENT OF WEST BENGAL - 15TH FINANCE COMMISSION MIS PORTAL (JALPAIGURI DISTRICT)\n`;
+      csv += `REPORT: GP & PS FINANCIAL & PHYSICAL REPORT\n`;
+      csv += `REPORT GENERATION DATE & TIME: "${timeStampStr}"\n\n`;
+
+      csv += 'SL,Block,Gram Panchayat / PS,Type,15th FC Tied Receive (INR),15th FC Untied Receive (INR),Total Receive (INR),Total Expenditure (INR),Unspent Balance (INR),Exp (%),Under Plan Works,Under Tender Works,Tender Completed Works,Work Order Completed Works,Under 50% Progress Works,50-99% Progress Works,Physically 100% Completed Works,1st RA Bill Works,2nd RA Bill Works,3rd RA Bill Works,Final Bill Works,Overall Completed Works\n';
+
+      entities.forEach((ent, idx) => {
+        const entWorks = appWorks.filter(w => cleanAuthKey(w.block) === cleanAuthKey(ent.block) && cleanAuthKey(w.entity) === cleanAuthKey(ent.name));
+        const tiedRec = Number(ent.tiedReceive) || 0;
+        const untiedRec = Number(ent.untiedReceive) || 0;
+        const totalRec = tiedRec + untiedRec;
+        const totalExp = entWorks.reduce((acc, c) => acc + (Number(c.exp) || 0), 0);
+        const unspent = totalRec - totalExp;
+        const expPct = totalRec > 0 ? ((totalExp / totalRec) * 100).toFixed(0) : 0;
+
+        const countUnderPlan = entWorks.filter(w => w.progress === 'Under Planning' || w.tenderStatus === 'Under Planning').length;
+        const countUnderTender = entWorks.filter(w => w.progress === 'Under Tender' || w.tenderStatus === 'Under Tender').length;
+        const countTenderDone = entWorks.filter(w => w.tenderStatus === 'Tender Completed').length;
+        const countWODone = entWorks.filter(w => w.woIssued === 'Yes').length;
+
+        const countUnder50 = entWorks.filter(w => w.woIssued === 'Yes' && (w.progress === '<25%' || w.progress === '25-<50%')).length;
+        const count50to99 = entWorks.filter(w => w.woIssued === 'Yes' && (w.progress === '50-<75%' || w.progress === '75-100%')).length;
+        const countPhys100 = entWorks.filter(isPhysCompleted).length;
+
+        const count1stRA = entWorks.filter(w => w.billStage === '1st RA Bill' && w.exp > 0).length;
+        const count2ndRA = entWorks.filter(w => w.billStage === '2nd RA Bill').length;
+        const count3rdRA = entWorks.filter(w => w.billStage === '3rd RA Bill').length;
+        const countFinalBill = entWorks.filter(isFinCompleted).length;
+        const countOverallDone = entWorks.filter(isOverallCompleted).length;
+
+        csv += `${idx + 1},"${ent.block}","${ent.name}","${ent.type}",${tiedRec},${untiedRec},${totalRec},${totalExp},${unspent},${expPct}%,${countUnderPlan},${countUnderTender},${countTenderDone},${countWODone},${countUnder50},${count50to99},${countPhys100},${count1stRA},${count2ndRA},${count3rdRA},${countFinalBill},${countOverallDone}\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `GP_PS_Financial_Physical_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function downloadLedgerPDF() {
+      window.print();
+    }
+
+    function exportWorksCSV() {
+      const works = getFilteredWorks();
+      const timeStampStr = getFormattedTimestamp();
+
+      let csv = `15TH FC SCHEMES REGISTRY REPORT\n`;
+      csv += `REPORT GENERATION DATE & TIME: "${timeStampStr}"\n\n`;
+      csv += 'Activity ID,Block,Entity,FY,Sector,Description,Estimated Amount,Tender Status,Tender Amount,Tender Date,Work Order Issued,Work Order Value,Work Order Date,Physical Progress,Physical Completion Date,Expenditure,Bill Stage,RA Bill Date,Final Bill Date,Physically Completed,Financially Completed,Overall Completed\n';
+      
+      works.forEach(w => {
+        csv += `"${w.activityId}","${w.block}","${w.entity}","${w.fy || '2024-25'}","${w.sector}","${w.name.replace(/"/g, '""')}",${w.est},"${w.tenderStatus || ''}",${w.tenderAmount || 0},"${w.tenderDate || ''}","${w.woIssued || 'No'}",${w.woValue || 0},"${w.woDate || ''}","${w.progress}","${w.physCompDate || ''}",${w.exp || 0},"${w.billStage || ''}","${w.raBillDate || ''}","${w.finalBillDate || ''}","${isPhysCompleted(w) ? 'Yes' : 'No'}","${isFinCompleted(w) ? 'Yes' : 'No'}","${isOverallCompleted(w) ? 'Yes' : 'No'}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `15th_FC_Works_Registry_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function renderAllocationTable() {
+      const tbody = document.getElementById('allocationTableBody');
+      if (!tbody) return;
+
+      const isAdmin = currentUserSession && currentUserSession.role === 'ADMIN';
+      const search = (document.getElementById('receiptSearch') ? document.getElementById('receiptSearch').value : '').toLowerCase().trim();
+      const fBlock = document.getElementById('receiptFilterBlock') ? document.getElementById('receiptFilterBlock').value : 'ALL';
+
+      const tag = document.getElementById('allocationStatusTag');
+      if (tag) {
+        if (isAdmin) {
+          tag.className = 'text-xs font-semibold px-2.5 py-1 bg-green-100 text-green-700 rounded-md';
+          tag.innerText = 'Admin Control Active';
+        } else {
+          tag.className = 'text-xs font-semibold px-2.5 py-1 bg-rose-100 text-rose-700 rounded-md';
+          tag.innerText = 'Locked for Non-Admins (Read-Only)';
+        }
+      }
+
+      let entities = getFilteredEntities();
+
+      if (fBlock !== 'ALL') {
+        entities = entities.filter(e => cleanAuthKey(e.block) === cleanAuthKey(fBlock));
+      }
+
+      if (search) {
+        entities = entities.filter(e => e.name.toLowerCase().includes(search) || e.block.toLowerCase().includes(search));
+      }
+
+      if (entities.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-slate-400 font-medium">No Fund Receipt records found matching the filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = entities.map((ent, idx) => {
+        const tiedRec = Number(ent.tiedReceive) || 0;
+        const untiedRec = Number(ent.untiedReceive) || 0;
+        const totalReceive = tiedRec + untiedRec;
+
+        return `
+          <tr class="hover:bg-slate-50 transition border-b">
+            <td class="p-3 text-slate-400 font-semibold">${idx + 1}</td>
+            <td class="p-3 text-slate-700 font-medium">${ent.block}</td>
+            <td class="p-3 font-bold text-slate-900">${ent.name} <span class="text-[10px] text-slate-400">(${ent.type})</span></td>
+            <td class="p-3 font-bold text-cyan-700">₹ ${tiedRec.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+            <td class="p-3 font-bold text-indigo-700">₹ ${(Number(ent.untiedReceive) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+            <td class="p-3 font-black text-slate-900">₹ ${totalReceive.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
+            <td class="p-3 text-center">
+              ${isAdmin ? `
+                <button type="button" onclick="openReceiveModal('${ent.name}', '${ent.block}')" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded font-semibold text-xs flex items-center gap-1 shadow-sm mx-auto">
+                  <i class="fa-solid fa-pen-to-square"></i> Set Grants
+                </button>
+              ` : `
+                <span class="text-xs text-rose-500 font-semibold flex items-center justify-center gap-1"><i class="fa-solid fa-lock"></i> Locked</span>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openReceiveModal(entityName, blockName) {
+      if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
+        alert('Permission Denied: Only District Administrator can set Tied & Untied receipts.');
+        return;
+      }
+      const item = appEntities.find(e => cleanAuthKey(e.name) === cleanAuthKey(entityName) && cleanAuthKey(e.block) === cleanAuthKey(blockName));
+      if (!item) return;
+
+      document.getElementById('receiveModal').classList.remove('hidden');
+      document.getElementById('receiveEntityKeyInput').value = `${item.block}__${item.name}`;
+      document.getElementById('receiveEntityNameInput').value = `${item.name} (${item.block})`;
+      document.getElementById('receiveTiedInput').value = item.tiedReceive || 0;
+      document.getElementById('receiveUntiedInput').value = item.untiedReceive || 0;
+      calculateModalTotalReceive();
+    }
+
+    function calculateModalTotalReceive() {
+      const tied = Number(document.getElementById('receiveTiedInput').value) || 0;
+      const untied = Number(document.getElementById('receiveUntiedInput').value) || 0;
+      const total = tied + untied;
+      document.getElementById('modalTotalReceiveDisplay').innerText = '₹ ' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function closeReceiveModal() {
+      document.getElementById('receiveModal').classList.add('hidden');
+    }
+
+    function saveTotalReceive(e) {
+      e.preventDefault();
+      if (!currentUserSession || currentUserSession.role !== 'ADMIN') {
+        alert('Access Denied: You are not authorized.');
+        return;
+      }
+      const [block, name] = document.getElementById('receiveEntityKeyInput').value.split('__');
+      const tiedVal = Number(document.getElementById('receiveTiedInput').value) || 0;
+      const untiedVal = Number(document.getElementById('receiveUntiedInput').value) || 0;
+
+      const idx = appEntities.findIndex(e => cleanAuthKey(e.block) === cleanAuthKey(block) && cleanAuthKey(e.name) === cleanAuthKey(name));
+      if (idx >= 0) {
+        appEntities[idx].tiedReceive = tiedVal;
+        appEntities[idx].untiedReceive = untiedVal;
+        saveState();
+        closeReceiveModal();
+        refreshAll();
+      }
+    }
+
+    function populateFilters() {
+      const blocks = [...new Set(appEntities.map(e => e.block))].sort();
+
+      const blkSel = document.getElementById('filterBlock');
+      if (blkSel) {
+        if (currentUserSession && currentUserSession.role === 'ADMIN') {
+          blkSel.innerHTML = '<option value="ALL">All Blocks</option>' + blocks.map(b => `<option value="${b}">${b}</option>`).join('');
+          blkSel.disabled = false;
+        } else if (currentUserSession) {
+          blkSel.innerHTML = `<option value="${currentUserSession.block}">${currentUserSession.block}</option>`;
+          blkSel.value = currentUserSession.block;
+          blkSel.disabled = true;
+        }
+      }
+
+      const repBlkSel = document.getElementById('reportFilterBlock');
+      if (repBlkSel) {
+        if (currentUserSession && currentUserSession.role === 'ADMIN') {
+          repBlkSel.innerHTML = '<option value="ALL">All Blocks</option>' + blocks.map(b => `<option value="${b}">${b}</option>`).join('');
+          repBlkSel.disabled = false;
+        } else if (currentUserSession) {
+          repBlkSel.innerHTML = `<option value="${currentUserSession.block}">${currentUserSession.block}</option>`;
+          repBlkSel.value = currentUserSession.block;
+          repBlkSel.disabled = true;
+        }
+      }
+
+      const rcptBlkSel = document.getElementById('receiptFilterBlock');
+      if (rcptBlkSel) {
+        if (currentUserSession && currentUserSession.role === 'ADMIN') {
+          rcptBlkSel.innerHTML = '<option value="ALL">All Blocks</option>' + blocks.map(b => `<option value="${b}">${b}</option>`).join('');
+          rcptBlkSel.disabled = false;
+        } else if (currentUserSession) {
+          rcptBlkSel.innerHTML = `<option value="${currentUserSession.block}">${currentUserSession.block}</option>`;
+          rcptBlkSel.value = currentUserSession.block;
+          rcptBlkSel.disabled = true;
+        }
+      }
+
+      populateGpFilter();
+    }
+
+    function populateGpFilter() {
+      const blkEl = document.getElementById('filterBlock');
+      const selBlk = blkEl ? blkEl.value : 'ALL';
+      const entSel = document.getElementById('filterEntity');
+      if (!entSel) return;
+
+      let filtered = appEntities;
+
+      if (currentUserSession && currentUserSession.role === 'GP') {
+        entSel.innerHTML = `<option value="${currentUserSession.entity}">${currentUserSession.entity}</option>`;
+        entSel.disabled = true;
+        return;
+      }
+
+      if (selBlk !== 'ALL') {
+        filtered = filtered.filter(e => cleanAuthKey(e.block) === cleanAuthKey(selBlk));
+      } else if (currentUserSession && currentUserSession.role === 'PS') {
+        filtered = filtered.filter(e => cleanAuthKey(e.block) === cleanAuthKey(currentUserSession.block));
+      }
+
+      entSel.innerHTML = '<option value="ALL">All GP / PS</option>' + filtered.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+      entSel.disabled = false;
+    }
+
+    function switchTab(tabId) {
+      ['dashboardTab', 'worksTab', 'directoryTab', 'allocationTab'].forEach(t => {
+        const el = document.getElementById(t);
+        const tabBtn = document.getElementById('tab-' + t);
+        if (el) el.classList.add('hidden');
+        if (tabBtn) tabBtn.className = 'nav-tab border-b-2 border-transparent py-3 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-700 flex items-center gap-2 whitespace-nowrap';
+      });
+
+      const activeEl = document.getElementById(tabId);
+      const activeTabBtn = document.getElementById('tab-' + tabId);
+      if (activeEl) activeEl.classList.remove('hidden');
+      if (activeTabBtn) activeTabBtn.className = 'nav-tab border-b-2 border-indigo-600 py-3 text-xs sm:text-sm font-semibold text-indigo-600 flex items-center gap-2 whitespace-nowrap';
+
+      if (tabId === 'dashboardTab') renderCharts();
+      if (tabId === 'worksTab') renderWorksTable();
+      if (tabId === 'directoryTab') renderDirectoryTable();
+      if (tabId === 'allocationTab') renderAllocationTable();
+    }
+  </script>
+</body>
+</html>
